@@ -102,3 +102,52 @@ dialog{border:0;color:inherit;border-radius:20px;padding:27px;width:min(94%,560p
 @media(max-width:920px){.labGrid{grid-template-columns:1fr}.mapGrid{grid-template-columns:minmax(96px,35%) 1fr}#lab .card{padding:16px}}
 @media(max-width:430px){.measureForm>div{padding:6px}.mapGrid{gap:7px}#lab input[type=number]{width:60px}#indicators{grid-template-columns:1fr 1fr}.transport{gap:6px}}
 @media print{.entry,#deck,#connect,.toolTabs{display:none!important}}
+
+/* Session overview */
+:root{--paper:#f7faf7;--shade:#eaf4eb;--warm:#fa9041}
+button,select{transition:background-color .12s ease,box-shadow .12s ease}
+button:focus-visible,select:focus-visible{outline:3px solid #e88132;outline-offset:2px}
+#setup .intro{margin:30px 0 22px}
+#setup h1{font-size:clamp(26px,3.1vw,38px)}
+#setup .intro p{font-size:14px}
+#setup .card{box-shadow:0 5px 16px #1439260a}
+#setup #drop{min-height:330px}
+#busy{margin:12px 0}
+#progress{font-variant-numeric:tabular-nums}
+.netTools,.cacheTip,#performance,.axisNote,.dashboard p,.dashboard summary,.filters,#pageNote,.stepper{font-size:13px}
+.netTools{justify-content:start;margin:8px 0;align-items:center;flex-wrap:wrap;gap:5px 10px}
+.netTools span,#pageNote,.dashboard p{color:var(--muted)}
+.netTools button,.filters button,.stepper button{border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--accent);background:var(--paper)}
+.netTools button:hover,.filters button:hover,.stepper button:hover{background:var(--shade)}
+#performance,.cacheTip{color:var(--accent);margin:0 0 12px;line-height:1.8}
+.cacheTip{background:var(--shade);border-radius:9px;padding:8px 11px}
+#result .intro{margin-bottom:12px}
+.dashboard{margin-top:20px;box-shadow:0 5px 16px #1439260a}
+#axis{display:flex;gap:3px;margin:14px 0 5px;align-items:end}
+#axis button{height:72px;flex:1;position:relative;background:#edf3ed;border-radius:4px;min-width:0}
+#axis button span{display:block;position:absolute;bottom:0;left:0;width:100%;background:#3c9173;border-radius:4px}
+#axis button:hover span,#axis button:focus span{background:#135844}
+#axis i{position:absolute;left:50%;transform:translateX(-50%);top:4px;width:9px;height:9px;border-radius:50%;background:var(--warm);border:1px solid white}
+.axisNote{color:#946034;font-variant-numeric:tabular-nums}
+#bucket{min-height:25px;padding-top:6px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+#stats>div{border-radius:11px;padding:14px;background:var(--paper);border:1px solid var(--line)}
+#stats strong{display:block;margin:3px 0;font-size:clamp(16px,1.6vw,21px);font-variant-numeric:tabular-nums}
+#stats>div:last-child strong{font-size:clamp(14px,1.4vw,18px)}
+#mix{font-size:14px;font-weight:600;color:var(--accent);margin:12px 0}
+.dashboard summary{cursor:pointer}.dashboard p{margin-top:7px}
+.filters,.tagTools,.stepper{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.filters{margin-bottom:14px}.filters span{margin-right:auto;color:var(--muted)}
+.tagTools,.stepper{justify-content:space-between;margin-top:10px}
+.tagTools{padding:0 10px}.tagTools label{padding:0;font-size:13px}
+.tagTools select,.filters select,#compare{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);padding:6px 10px;border-radius:8px;color:var(--ink);background:white}
+#pageNote{margin-top:15px}
+#compareBlock{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+#compare{display:block;margin:6px 0;width:100%}
+#comparison table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#comparison :is(td,th){padding:7px 6px;border-bottom:1px solid var(--line)}
+#comparison :is(td,th):first-child{text-align:left}
+#comparison td:nth-child(2){background:#eef8e7;font-weight:700}
+@media(max-width:860px){#stats{grid-template-columns:1fr 1fr}.filters{gap:6px}#stats>div{padding:9px}#axis{gap:2px}}
+@media(max-width:520px){#axis{gap:1px}#axis i{width:6px;height:6px}.axisNote span{font-size:10px}.filters span{min-width:40%}.dashboard .row{flex-wrap:wrap;gap:6px}.axisNote{gap:3px}.intro .actions{flex-wrap:wrap}.dashboard small{font-size:11px}#stats{gap:6px}#stats strong{font-size:16px}.tagTools{padding:0 14px}}
+@media print{#axis button{display:block!important}.filters select,.dashboard summary,#bucket,#pageNote{display:none!important}.dashboard{margin-top:10px}.dashboard #stats{grid-template-columns:repeat(4,1fr)}#stats>div{padding:6px}#stats strong{font-size:14px}.tagTools select{appearance:none;border:none}.preview .tagTools{margin-top:1px}}

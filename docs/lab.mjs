@@ -82,6 +82,7 @@ export function createLab(close){
     el('calibrate').disabled=!loaded
   }
   v.onloadedmetadata=()=>{
+    if(!data)return
     if(!Number.isFinite(v.duration)||!v.videoWidth)return error('无法读取视频。')
     if(data.duration&&Math.abs(v.duration-data.duration)>1){
       loaded=false;videoStatus();error('片长与报告不一致，请重新选择同一段原片。');return
@@ -123,9 +124,9 @@ export function createLab(close){
     error('');paint()
   }
   function select(shot){
-    current=shot;setTime(shot.t);data.preview?.(shot.analysis.strike)
+    current=shot;setTime(shot.t);comparisons();data.preview?.(shot.analysis.strike)
     const m=shot.analysis
-    el('pattern').textContent=half(data.side)+' · '+m.pattern+' · '+sec(shot.t)
+    el('pattern').textContent=half(data.side)+' · '+(shot.id==null?'跟踪抽样':m.pattern)+' · '+sec(shot.t)
     el('phases').replaceChildren()
     for(const [name,key] of [['动作前','pre'],['候选帧','strike'],['动作后','post']]){
       const f=m[key],btn=document.createElement('button')
@@ -143,11 +144,58 @@ export function createLab(close){
     for(const btn of el('jumpers').children)btn.classList.toggle('on',Number(btn.dataset.time)===shot.t)
     paint()
   }
+  function moveShot(direction){
+    const index=data.shots.indexOf(current)
+    const next=data.shots[index+direction]
+    if(!next)return
+    select(next)
+    if(mode==='speed')error('已换拍。如需重新测速，请清空本拍并重新标记。')
+  }
+  el('earlier').onclick=()=>moveShot(-1)
+  el('later').onclick=()=>moveShot(1)
+  document.addEventListener('keydown',e=>{
+    if(!data||el('lab').hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
+      /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
+    if(e.code==='Space'&&loaded&&e.target.tagName!=='BUTTON')el('toggle').click()
+    else if(e.key==='ArrowLeft'&&loaded)step(-1)
+    else if(e.key==='ArrowRight'&&loaded)step(1)
+    else if(e.code==='KeyJ')moveShot(-1)
+    else if(e.code==='KeyK')moveShot(1)
+    else return
+    e.preventDefault()
+  })
+  function comparisons(){
+    const index=data.shots.indexOf(current)
+    el('earlier').disabled=index<=0
+    el('later').disabled=index>=data.shots.length-1
+    const menu=el('compare'),prev=menu.value
+    menu.replaceChildren(new Option('选择候选动作…',''))
+    data.shots.forEach((s,i)=>{
+      if(i!==index&&s.id!=null&&!data.excluded.includes(s.id))
+        menu.add(new Option(sec(s.t)+' · '+s.analysis.pattern+(s.kind?' · '+s.kind:''),String(i)))
+    })
+    el('compareBlock').hidden=menu.options.length<2||current.id==null
+    menu.value=prev
+    if(menu.selectedIndex<0)menu.selectedIndex=0
+    menu.onchange=()=>{
+      const other=menu.value===''?null:data.shots[Number(menu.value)]
+      const panel=el('comparison')
+      panel.replaceChildren()
+      if(!other)return
+      const a=current.analysis,b=other.analysis
+      const rows=[['候选时刻',sec(current.t),sec(other.t)],['持拍肘角',label(a.strike.elbow,'°'),label(b.strike.elbow,'°')],
+        ['躯干偏斜',label(a.strike.lean,'°'),label(b.strike.lean,'°')],['站距 / 躯干',label(a.strike.stance),label(b.strike.stance)],
+        ['再次准备',label(a.ready,' s'),label(b.ready,' s')]]
+      panel.innerHTML='<table><thead><tr><th>观察项</th><th>本拍</th><th>对照拍</th></tr></thead><tbody>'+
+        rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+    }
+    menu.onchange()
+  }
   function list(){
     el('jumpers').replaceChildren()
     for(const shot of data.shots){
       const btn=document.createElement('button')
-      btn.textContent=(shot.analysis.pattern==='高位挥拍'?'↑ ':'')+sec(shot.t)
+      btn.textContent=(shot.kind?shot.kind+' ':'')+(shot.analysis.pattern==='高位挥拍'?'↑ ':'')+sec(shot.t)
       btn.classList.toggle('out',data.excluded.includes(shot.id))
       btn.dataset.time=shot.t
       btn.onclick=()=>{select(shot);if(mode==='speed')error('已跳转到候选时间。请按实际触球帧标记 A 和 B。')}
@@ -265,7 +313,7 @@ export function createLab(close){
   el('labDownload').onclick=()=>{
     const a=document.createElement('a')
     a.download='rallygrade-shots.json'
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'0.2.0',side:data.side,hand:data.hand,mirrored:!!data.mirrored,
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'0.3.0',side:data.side,hand:data.hand,mirrored:!!data.mirrored,
       excluded:data.excluded,shots:data.shots,measurements:data.sessions},null,2)],{type:'application/json'}))
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
   }
@@ -281,6 +329,7 @@ export function createLab(close){
     v.pause();data=options;current=null;target=options.t;loaded=false
     el('target').textContent=half(data.side)+'球员 · '+(data.hand==='left'?'左手':'右手')+'持拍'+(data.mirrored?' · 镜像校正':'')
     el('hz').value=data.fpsInfo?.hz??''
+    el('margin').value='.75';el('layout').value='part'
     el('shotNav').hidden=el('techTab').disabled=!data.shots.length
     el('connect').hidden=!!data.url;videoStatus()
     tab(data.mode);clear();resetCal();list();records()
@@ -289,5 +338,10 @@ export function createLab(close){
     if(data.url)attach(data.url)
     update()
   }
-  return {open,pause:()=>v.pause(),attach}
+  function release(){
+    v.pause();loaded=false;data=null;current=null
+    v.removeAttribute('src');v.load()
+    el('savedShots').replaceChildren();el('phases').replaceChildren();el('compare').onchange=null
+  }
+  return {open,pause:()=>v.pause(),attach,release}
 }

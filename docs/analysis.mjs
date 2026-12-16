@@ -70,8 +70,13 @@ function pose(f){
     stance:legs?round(f.span):null,bend:legs?Math.round(f.bend):null,points:f.raw}
 }
 export function describe(frames,t){
-  const idx=frames.findIndex(f=>f.t>=t-.001)
-  if(idx<0||Math.abs(frames[idx].t-t)>.002)return null
+  let idx=0,end=frames.length
+  while(idx<end){
+    const mid=(idx+end)>>>1
+    if(frames[mid].t<t-.001)idx=mid+1
+    else end=mid
+  }
+  if(idx===frames.length||Math.abs(frames[idx].t-t)>.002)return null
   const peak=frames[idx]
   const local=[peak]
   for(const dir of [-1,1]){

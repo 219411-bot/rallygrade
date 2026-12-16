@@ -1,6 +1,6 @@
 // Normalized 2D landmarks: nose, left/right shoulder, elbow, wrist, hip, knee, ankle.
 // All distances use crop-height units. These rules are exploratory, not fitted probabilities.
-export const RULES = '0.2.0'
+export const RULES = '0.3.0'
 const mean = xs => xs.reduce((a,b)=>a+b,0)/xs.length
 const clamp = x => Math.max(0,Math.min(1,x))
 const norm = (x,a,b) => clamp((x-a)/(b-a))
@@ -87,10 +87,10 @@ const percent = x=>Math.round(100*x)
 function metric(name,values,explanation,advice){
   return {name,n:values.length,value:values.length?percent(mean(values)):null,explanation,advice}
 }
-export function assess(rows,config){
-  const {frames:F,ambiguous,wrongSide}=track(rows,config), N=rows.length
-  const cover=F.length/Math.max(1,N)
-  const dur=N?rows.at(-1).t-rows[0].t:0
+// A track is immutable for one review. Changing a hand, net or side creates a new track.
+const motionByTrack=new WeakMap()
+function extract(F){
+  if(motionByTrack.has(F))return motionByTrack.get(F)
   let events=[]
   const center=med(F.map(f=>f.hip[0]))
   // A wrist-speed peak with a visible arm and a coherent movement in the adjacent sample.
@@ -108,8 +108,17 @@ export function assess(rows,config){
       if(speed>events.at(-1).speed && b.t-events.at(-1).t<.32)events[events.length-1]=event
     }else events.push(event)
   }
-  const allEvents=events
-  events=events.filter(e=>!config.excluded?.includes(e.t))
+  const features={center,allEvents:events}
+  motionByTrack.set(F,features)
+  return features
+}
+export function assess(rows,config,tracked=track(rows,config)){
+  const {frames:F,ambiguous,wrongSide}=tracked, N=rows.length
+  const cover=F.length/Math.max(1,N)
+  const dur=N?rows.at(-1).t-rows[0].t:0
+  const {center,allEvents}=extract(F)
+  const excluded=new Set(config.excluded)
+  const events=allEvents.filter(e=>!excluded.has(e.t))
   const high=[],back=[],base=[],guard=[]
   for(const e of events){
     const b=F[e.i],r=e.peak

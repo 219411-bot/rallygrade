@@ -2,6 +2,9 @@ import {createLab} from './lab.mjs'
 import {describe,frameRate} from './analysis.mjs'
 import {assess,track} from './score.mjs'
 import {seek,scan} from './browser.mjs'
+import {ScanCache,reviewKey,kinds,netThrough,breakdown,sheet} from './review.mjs'
+const cache=new ScanCache(),reviews=new Map()
+let tracking,study,motion,page=0,begin=0,netFit=null,posts=null
 const $=id=>document.getElementById(id)
 const local=document.documentElement.dataset.local==='1'
 const clip=$('clip'),box=$('box'),ctx=box.getContext('2d')
@@ -43,14 +46,19 @@ function draw(){
   ctx.strokeStyle='#cbff66';ctx.lineWidth=Math.max(2,w/450)
   ctx.strokeRect(x*w,y*h,(r-x)*w,(b-y)*h)
   ctx.save()
-  const ny=Number($('floor').value)*h/100
+  const [y0,y1]=line(),ny=y0*h
   ctx.strokeStyle='#ffa44f';ctx.lineWidth=Math.max(2,w/380)
-  ctx.setLineDash([w/46,w/90]);ctx.beginPath();ctx.moveTo(0,ny);ctx.lineTo(w,ny);ctx.stroke()
+  ctx.setLineDash([w/46,w/90]);ctx.beginPath();ctx.moveTo(0,ny);ctx.lineTo(w,y1*h);ctx.stroke()
+  if(posts?.length){
+    ctx.fillStyle='#ffa44f'
+    ctx.beginPath();ctx.arc(posts[0][0]*w,posts[0][1]*h,w/100,0,Math.PI*2);ctx.fill()
+  }
   const far=radio('side')==='far'
   ctx.fillStyle='#112e27';const z=Math.max(12,w/42)
-  ctx.fillRect(0,far?ny-z*1.55:ny,z*4.9,z*1.55)
+  const badge=Math.max(z*1.6,Math.min(h-z*1.6,ny))
+  ctx.fillRect(0,far?badge-z*1.55:badge,z*4.9,z*1.55)
   ctx.font='bold '+z+'px sans-serif';ctx.fillStyle='#ffce93'
-  ctx.fillText(far?'↑ 远场':'↓ 近场',z*.45,ny+(far?-.4:1.1)*z)
+  ctx.fillText(far?'↑ 远场':'↓ 近场',z*.45,badge+(far?-.4:1.1)*z)
   ctx.restore()
   ctx.fillStyle=ctx.strokeStyle
   const k=Math.max(7,w/100)
@@ -62,7 +70,18 @@ function point(e){
 }
 box.onpointerdown=e=>{
   if(control)return
-  clip.pause();box.setPointerCapture(e.pointerId);drag=point(e)
+  clip.pause()
+  if(posts){
+    posts.push(point(e))
+    if(posts.length===1){$('postTip').textContent='再点另一根网柱底部。';draw();return}
+    try{
+      netFit=netThrough(...posts)
+      $('netValue').textContent='双点'
+      endPosts('已按两根网柱校准。拖动滑块可改回水平线。')
+    }catch(err){endPosts(err.message)}
+    return
+  }
+  box.setPointerCapture(e.pointerId);drag=point(e)
 }
 box.onpointermove=e=>{
   if(!drag)return
@@ -88,8 +107,20 @@ function preset(){
   draw()
 }
 document.querySelectorAll('[name=side]').forEach(el=>el.onclick=preset)
-$('floor').oninput=()=>{$('netValue').textContent=$('floor').value+'%';draw()}
-function line(){return [Number($('floor').value)/100,Number($('floor').value)/100]}
+function endPosts(hint){
+  posts=null
+  $('posts').textContent='点两根网柱校准'
+  $('postTip').textContent=hint
+  draw()
+}
+$('posts').onclick=()=>{
+  if(posts)return endPosts('已取消，本次沿用原网线。')
+  posts=[];clip.pause();drag=null
+  $('posts').textContent='取消校准'
+  $('postTip').textContent='先点画面中一根网柱接触地面的位置。'
+}
+$('floor').oninput=()=>{netFit=null;endPosts('橙线对准网柱底部，倾斜机位可点两端。');$('netValue').textContent=$('floor').value+'%';draw()}
+function line(){return netFit??[Number($('floor').value)/100,Number($('floor').value)/100]}
 function all(){
   $('start').value=0
   $('end').value=file&&isFinite(clip.duration)?Math.ceil(Math.min(1200,clip.duration)):''
@@ -106,6 +137,10 @@ function load(f){
   if(!f||control)return
   if(!f.size||f.size>3*1024**3)return message('视频为空或大于 3 GB，请剪成小段。')
   if(url)URL.revokeObjectURL(url)
+  cache.clear();reviews.clear();rows=[];motion=tracking=study=report=cfg=null
+  $('cacheTip').hidden=true
+  $('previews').replaceChildren();$('axis').replaceChildren();$('jumpers').replaceChildren()
+  lab.release()
   file=f;url=URL.createObjectURL(f);players.clear();sessions=[];analysed=[];fpsInfo=null
   $('direct').disabled=true;$('floor').value=66;$('floor').oninput()
   frameRate(f).then(info=>{if(f===file){fpsInfo=info;if(info)$('filename').textContent+=' · '+info.hz+' fps'}})
@@ -135,14 +170,15 @@ clip.onpause=()=>$('play').textContent='播放'
 $('play').onclick=()=>clip.paused?clip.play():clip.pause()
 $('seek').oninput=e=>{clip.pause();clip.currentTime=+e.target.value}
 function busy(flag){
-  for(const id of ['settings','change','reset','play','seek','floor','direct'])$(id).disabled=flag
+  for(const id of ['settings','change','reset','play','seek','floor','posts','direct'])$(id).disabled=flag
   $('busy').hidden=!flag;$('run').hidden=flag
 }
 function onFrame(row){
   rows.push(row)
   if(rows.length%4===1){
     const done=Math.min(99,Math.round((row.t-cfg.start)/cfg.duration*100))
-    $('progress').textContent='识别中　'+done+'% · '+fmt(row.t)
+    const eta=(performance.now()-begin)/1000*(100-done)/Math.max(1,done)
+    $('progress').textContent='识别 '+done+'% · '+fmt(row.t)+(done>=5?' · 预计还需 '+fmt(eta):'')
     document.querySelector('progress').value=done
     if(local && rows.length%24===1 && !clip.seeking)clip.currentTime=row.t
   }
@@ -178,20 +214,36 @@ $('run').onclick=async()=>{
   const h=Math.round(clip.videoHeight*b)-Math.round(clip.videoHeight*y)
   if(Math.min(w,h)<40)return message('选区太小，请保留完整身体。')
   const net=line()
-  if(radio('side')==='far'?y>=net[0]-.04:b<=net[0]+.04)return message('绿框不在所选半场，请检查橙线和球员位置。')
+  if(posts)return message('请先点完两根网柱，或取消校准。')
+  const ends=[x,r].map(u=>net[0]*(1-u)+net[1]*u)
+  if(radio('side')==='far'?y>=Math.max(...ends)-.04:b<=Math.min(...ends)+.04)return message('绿框不在所选半场，请检查橙线和球员位置。')
   cfg={net,side:radio('side'),hand:radio('hand'),mirrored:$('mirror').checked,rect:[...rect],aspect:w/h,start,duration:end-start,tiles:$('tiles').checked,excluded:[]}
+  const key=reviewKey(cfg)
+  if(!reviews.has(key))reviews.set(key,{excluded:[],tags:new Map()})
+  study=reviews.get(key)
+  cfg.excluded=[...study.excluded]
+  begin=performance.now()
   control=new AbortController()
   clip.pause();message();busy(true);rows=[]
   $('progress').textContent=local?'正在读取本机视频…':'正在加载浏览器模型…'
   document.querySelector('progress').value=0
   const signal=control.signal
   try{
-    if(local)await upload(signal)
+    const previous=cache.read(file,cfg)
+    if(previous)rows=previous
+    else if(local)await upload(signal)
     else await scan(clip,cfg,signal,onFrame)
     signal.throwIfAborted()
     if(!rows.length)throw Error('视频没有可读取的画面，请改用标准 MP4。')
-    analysed=track(rows,cfg).frames
+    if(!previous)cache.save(file,cfg,rows)
+    $('cacheTip').hidden=false
+    tracking=track(rows,cfg)
+    analysed=tracking.frames
+    motion=new Map()
+    page=0;$('filter').value='all'
     summary()
+    const elapsed=performance.now()-begin
+    $('performance').textContent=(previous?'已复用当前视频的姿态，无需再次识别':'本次已完成姿态识别')+'　·　报告生成 '+(elapsed<1000?Math.round(elapsed)+' ms':(elapsed/1000).toFixed(1)+' 秒')+'（不含预览图）'
     $('setup').hidden=true;$('result').hidden=false;window.scrollTo(0,0)
     previews(++renderId)
   }catch(err){message(signal.aborted?'已取消。':err.message==='Failed to fetch'?'无法连接本机服务，请重新双击启动文件。':err.message)}
@@ -199,8 +251,14 @@ $('run').onclick=async()=>{
 }
 function summary(){
   sessions=measurements(cfg.side,cfg.hand,cfg.mirrored)
-  report=assess(rows,cfg)
-  for(const h of report.highlights)h.analysis=describe(analysed,h.t)
+  study.excluded=[...cfg.excluded]
+  report=assess(rows,cfg,tracking)
+  for(const h of report.highlights){
+    if(!motion.has(h.t))motion.set(h.t,describe(analysed,h.t))
+    h.analysis=motion.get(h.t)
+    h.kind=study.tags.get(h.id)||''
+  }
+  dashboard()
   $('labSide').textContent=labels[cfg.side]+'球员 · 逐拍复盘'
   $('techOpen').disabled=!report.highlights.length
   showSaved()
@@ -215,11 +273,74 @@ function summary(){
   $('metrics').innerHTML=r.metrics.map(m=>'<div class="metric"><div class="row"><strong>'+m.name+'</strong><span><small>'+m.n+' 个样本　</small>'+(m.n>=3?m.value:'样本少')+'</span></div><div class="track"><div style="width:'+(m.n>=3?m.value:0)+'%"></div></div><p>'+m.explanation+'</p></div>').join('')
   $('advice').textContent='共抽取 '+r.frames+' 帧，有 '+r.wrongSide+' 帧检测到人但无符合半场条件的脚部位置，跳过 '+r.ambiguous+' 帧多人歧义画面。'+(r.level?sorted.at(-1).advice:'可选取更多连续回合重新分析。')+' 分值为观察指标，不是命中率。'
 }
+function dashboard(){
+  const d=breakdown(rows,tracking,cfg,report.highlights)
+  const kept=report.events
+  const triple=d.horizontal.map(n=>analysed.length?Math.round(n*100/analysed.length)+'%':'—')
+  const stats=[['高位挥拍候选',d.high+' / '+kept,'高位样本不等同于杀球'],
+    ['动作三阶段完整',d.complete+' / '+kept,'前后均有可用姿态'],
+    ['再次准备中位数',d.ready==null?'—':d.ready+' 秒',d.readySamples+' 例符合连续准备条件'],
+    ['画面左 / 中 / 右',triple.join(' · '),'按框内髋部位置统计，非实际场地分区']]
+  $('stats').innerHTML=stats.map(([k,v,n])=>'<div><small>'+k+'</small><strong>'+v+'</strong><small>'+n+'</small></div>').join('')
+  $('axisLabel').textContent=d.bins.length+' 段 · 每段约 '+(cfg.duration/d.bins.length).toFixed(1)+' 秒'
+  $('axisStart').textContent=fmt(cfg.start)
+  $('axisEnd').textContent=fmt(cfg.start+cfg.duration)
+  $('axis').replaceChildren()
+  for(const [i,bin] of d.bins.entries()){
+    const button=document.createElement('button')
+    const ratio=bin.total?Math.round(100*bin.valid/bin.total):0
+    const notes=fmt(bin.t)+' – '+fmt(d.bins[i+1]?.t??cfg.start+cfg.duration)+'　跟踪 '+ratio+'% · '+bin.shots.length+' 个候选'
+    button.setAttribute('aria-label',notes)
+    button.title=notes
+    button.innerHTML='<span style="height:'+ratio+'%"></span>'+(bin.shots.length?'<i></i>':'')
+    button.onfocus=button.onmouseenter=()=>{$('bucket').textContent=notes}
+    button.onclick=()=>{
+      $('bucket').textContent=notes
+      if(bin.shots.length)openLab('tech',bin.shots[0].t)
+    }
+    $('axis').append(button)
+  }
+  $('mix').textContent='已计入的球路　'+(Object.entries(d.counts).map(([name,n])=>name+' '+n).join('　·　')||'还没有挥拍候选')
+  $('omitted').textContent='未检测到人 '+d.noPose+' 帧，脚部不符合所选半场 '+tracking.wrongSide+
+    ' 帧，目标不明确 '+tracking.ambiguous+' 帧，姿态质量或连续性不足 '+d.rejected+' 帧。'
+  $('bucket').textContent='悬停可看各段数据，点有橙点的时间段回看第一拍。'
+}
+function filtered(){
+  const out=new Set(cfg.excluded)
+  return report.highlights.filter(h=>{
+    switch($('filter').value){
+      case 'high':return h.id!=null&&h.analysis?.pattern==='高位挥拍'
+      case 'complete':return h.id!=null&&h.analysis?.pre&&h.analysis?.post
+      case 'out':return out.has(h.id)
+      case 'tag':return !!h.kind
+      default:return true
+    }
+  })
+}
+function reloadCards(){
+  previews(++renderId)
+}
+$('filter').onchange=()=>{page=0;reloadCards()}
+$('pagePrev').onclick=()=>{page--;reloadCards()}
+$('pageNext').onclick=()=>{page++;reloadCards()}
+$('csv').onclick=()=>{
+  const a=document.createElement('a')
+  a.download='rallygrade-'+cfg.side+'.csv'
+  a.href=URL.createObjectURL(new Blob([sheet(report,inTime())],{type:'text/csv;charset=utf-8'}))
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+
 const bones=[[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[9,11],[8,10],[10,12]]
 async function previews(id){
   $('previews').replaceChildren()
-  const items=report.highlights
-  $('review').hidden=!items.length
+  const matches=filtered(),pages=Math.max(1,Math.ceil(matches.length/6))
+  page=Math.min(pages-1,Math.max(0,page))
+  const items=matches.slice(page*6,page*6+6)
+  $('pageInfo').textContent=matches.length+' 项 · 第 '+(page+1)+' / '+pages+' 页'
+  $('pagePrev').disabled=!page;$('pageNext').disabled=page===pages-1
+  $('review').hidden=!report.highlights.length
+  if(!items.length)$('previews').textContent='没有符合筛选条件的动作。'
   $('print').disabled=true
   const [x,y,r,b]=cfg.rect
   const W=clip.videoWidth,H=clip.videoHeight
@@ -237,11 +358,26 @@ async function previews(id){
     if(f.id!==undefined){
       const label=document.createElement('label'),check=document.createElement('input')
       check.type='checkbox';check.checked=true
-      label.append(check,' 计入估级');node.append(label)
+      check.checked=!cfg.excluded.includes(f.id)
+      node.classList.toggle('excluded',!check.checked)
+      const tag=document.createElement('select')
+      tag.setAttribute('aria-label',fmt(f.t)+' 手动标注球路')
+      for(const name of kinds)tag.add(new Option(name,name))
+      tag.value=study.tags.get(f.id)||kinds[0]
+      tag.onchange=()=>{
+        if(tag.value===kinds[0])study.tags.delete(f.id)
+        else study.tags.set(f.id,tag.value)
+        summary()
+        if($('filter').value==='tag')reloadCards()
+      }
+      const tools=document.createElement('div')
+      tools.className='tagTools'
+      label.append(check,' 计入估级');tools.append(label,tag);node.append(tools)
       check.onchange=()=>{
         cfg.excluded=check.checked?cfg.excluded.filter(t=>t!==f.id):[...cfg.excluded,f.id]
         node.classList.toggle('excluded',!check.checked)
         summary()
+        if($('filter').value==='out')reloadCards()
       }
     }
     $('previews').append(node)
@@ -264,13 +400,13 @@ async function previews(id){
       }
     }catch{c.hidden=true}
   }
-  $('print').disabled=false
+  if(renderId===id)$('print').disabled=false
 }
 $('print').onclick=()=>window.print()
 $('json').onclick=()=>{
   const a=document.createElement('a')
   a.download='rallygrade-report.json'
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({...report,measurements:sessions},null,2)],{type:'application/json'}))
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({...report,measurements:inTime()},null,2)],{type:'application/json'}))
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 $('back').onclick=()=>{
@@ -279,19 +415,24 @@ $('back').onclick=()=>{
   clip.currentTime=cfg.start;window.scrollTo(0,0)
 }
 
+function inTime(){
+  return sessions.filter(m=>m.a.t>=cfg.start&&m.a.t<cfg.start+cfg.duration)
+}
 function showSaved(){
   $('savedList').replaceChildren()
-  for(const item of sessions){
+  if(!cfg)return
+  for(const item of inTime()){
     const p=document.createElement('p')
     p.textContent=labels[item.side]+' · '+item.type+'　'+fmt(item.a.t)+'　区间均速约 '+item.result.kmh+' km/h　·　'+item.result.distance+' m / '+item.result.seconds+' s　·　估计范围 '+item.result.range.join('–')+' km/h'
     $('savedList').append(p)
   }
 }
-let origin='setup'
+let origin='setup',scrollPosition=0
 const lab=createLab(()=>{
-  $('lab').hidden=true;$(origin).hidden=false;showSaved();window.scrollTo(0,0)
+  $('lab').hidden=true;$(origin).hidden=false;showSaved();window.scrollTo(0,scrollPosition)
 })
 function openLab(mode,t,direct=false){
+  scrollPosition=window.scrollY
   origin=direct?'setup':'result'
   clip.pause()
   $(origin).hidden=true;$('lab').hidden=false
