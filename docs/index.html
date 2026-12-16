@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN" data-local="0">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羽阶 RallyGrade · 羽毛球单打估级与逐拍分析</title>
+<link rel="icon" href="./logo.svg"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo"><img src="./logo.svg" width="40" height="40" alt="">羽阶 <b>RallyGrade</b></div>
+  <nav><button id="help">估级方法</button><span id="mode">浏览器处理</span><button id="exit" hidden>退出</button></nav>
+</div></header>
+<main class="wrap">
+<section id="setup">
+  <div class="intro"><div><div class="eyebrow"><i></i> SINGLES &nbsp;/&nbsp; 单打</div>
+    <h1>这场球，打到中羽几级？</h1>
+    <p>指定近场或远场球员，复核挥拍动作、准备姿态和回位，也可以直接测球速。</p></div>
+  </div>
+  <div class="grid">
+  <article class="card media">
+    <div class="cardtitle"><h2><em>01</em>比赛视频</h2><button class="link" id="change" hidden>更换视频</button></div>
+    <input type="file" id="file" hidden accept="video/*,.mkv,.mov,.mp4,.webm,.avi">
+    <button id="drop">
+      <svg class="court" viewBox="0 0 360 165" aria-hidden="true">
+       <defs><linearGradient id="a" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#1c6552"/><stop offset="1" stop-color="#0f3b33"/></linearGradient></defs>
+       <path fill="#dae8ce" d="M30 144 213 68l119 31-183 65z"/>
+       <path fill="url(#a)" d="M29 133 206 52l125 39-181 71z"/>
+       <g fill="none" stroke="#d8f1d5" stroke-width="1.1"><path d="M45 132 206 59l108 33-163 63zM59 136 221 63m-85 88L298 87M72 120l107 25M184 69l107 32M103 105l109 27M150 84l107 30M99 144l57-25m50-21 55-22"/></g>
+       <path d="M124 68l111 28v28L124 96Z" fill="#34645e" opacity=".86"/><path d="M124 98V68l111 28v29" fill="none" stroke="#f8fbea" stroke-width="2"/>
+       <path d="M106 120Q153-22 243 43" stroke="#e4904a" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+       <g transform="translate(244 43) rotate(-49)"><path d="M-10-20H10L5-4H-5Z" fill="white" stroke="#1b5446"/><path d="M-4-20 -2-4M4-20 2-4" fill="none" stroke="#1b5446"/><rect x="-5" y="-5" width="10" height="4" fill="#c2ef5f"/><path d="M-5-1h10a5 5 0 0 1-10 0" fill="#13483b"/></g>
+      </svg>
+      <strong>点击选择视频，或拖到这里</strong><small>建议 H.264 MP4 · 固定机位 · 30 秒以上</small>
+      <span class="pick">＋　选择比赛视频</span>
+    </button>
+    <div id="editor" hidden>
+      <div id="screen"><video playsinline muted preload="auto" id="clip"></video><canvas id="box"></canvas></div>
+      <div class="timeline"><button id="play">播放</button><input id="seek" aria-label="预览进度" type="range" min="0" max="1" step=".04" value="0"><small id="clock"></small></div>
+      <div class="netControl"><label for="floor">球网地面线</label><input type="range" id="floor" min="12" max="92" step=".5" value="66"><output id="netValue">66%</output></div>
+      <p class="filename" id="filename"></p>
+    </div>
+    <p class="hint" id="tip">选择单打回合，尽量拍全头顶、球拍与双脚。</p>
+  </article>
+  <article class="card options">
+    <div class="cardtitle"><h2><em>02</em>评估对象</h2><button class="link" id="reset">重置</button></div>
+    <fieldset id="settings">
+    <legend>球员位置</legend>
+    <div class="seg"><label><input type="radio" name="side" value="near"><span>近场</span></label><label><input type="radio" name="side" value="far" checked><span>远场</span></label></div>
+    <p id="position">远场会放大分区识别，分析耗时稍长。</p>
+    <label class="title">持拍手</label>
+    <div class="seg"><label><input type="radio" name="hand" value="right" checked><span>右手</span></label><label><input type="radio" name="hand" value="left"><span>左手</span></label></div>
+    <label class="check mirror"><input type="checkbox" id="mirror" checked> 原片已左右镜像，校正持拍侧</label>
+    <p id="handHint">请选球员本人惯用手。普通未镜像录像请取消勾选。</p>
+    <label class="title" for="start">分析时段 <small>单位为秒</small></label>
+    <div class="times"><input type="number" id="start" min="0" step="1" value="0" aria-label="起点秒数"><b>至</b><input id="end" type="number" min="1" step="1" placeholder="片尾" aria-label="结束秒数"><button id="all" type="button" class="link">全片</button></div>
+    <label class="check"><input id="tiles" type="checkbox" checked> 小目标增强 <small>分成三个区域识别</small></label>
+    </fieldset>
+    <button class="primary" id="run" disabled>分析远场球员　→</button>
+    <button id="direct" class="quiet" disabled>只测球速 · 无需先估级</button>
+    <div id="busy" hidden><div class="row"><span id="progress"></span><button id="cancel">取消分析</button></div><progress max="100" value="0"></progress></div>
+    <p id="message" role="status"></p>
+  </article>
+  </div>
+</section>
+<section id="result" hidden>
+  <div class="intro"><div><div class="eyebrow"><i></i> MATCH REVIEW &nbsp;/&nbsp; 单打</div><h1>本场估级报告</h1><p id="details"></p></div>
+    <div class="actions"><button id="back">重新选片</button><button id="json">导出数据</button><button id="print">保存 PDF</button></div>
+  </div>
+  <div class="entry"><div><b id="labSide">逐拍复盘</b><p>看动作前后变化，慢放对照，标记出拍和接球测均速。</p></div>
+    <div class="actions"><button id="speedOpen">杀球测速</button><button id="techOpen">逐拍技术分析　↗</button></div></div>
+    <div id="savedList"></div>
+  <div class="grid result">
+    <article class="card grade"><div class="eyebrow">中羽参考等级 · 实验版</div>
+      <h2 id="level"></h2><p id="range"></p><div id="reason"></div>
+      <div class="counts" id="counts"></div>
+    </article>
+    <article class="card"><h2>动作观察 <small>各项上限 100</small></h2><div id="metrics"></div></article>
+  </div>
+  <article class="card review" id="review">
+    <div class="cardtitle"><h2>关键帧复核</h2><small>橙点标出持拍腕 · 点击帧图核对球员和持拍侧</small></div>
+    <div id="previews"></div>
+  </article>
+  <article class="card notes"><h2>如何解读</h2><p id="advice"></p>
+  <p>场上位置由选区和球网地面线共同判断，遮挡时可能跟错人。手腕快速移动不一定击中了球。测速依赖手动标记，未自动追踪羽球落点、击球质量、得失分或对手水平，不能由此认定真实段位。</p></article>
+</section>
+<section id="lab" hidden>
+  <div class="intro"><div><div class="eyebrow"><i></i> SHOT REVIEW　/　逐拍复盘</div>
+    <h1 id="target"></h1><p id="focusHint"></p></div>
+    <div class="actions"><button id="leaveLab">返回</button><button id="labDownload">导出复盘数据</button></div></div>
+  <div class="labGrid">
+    <article class="card desk">
+      <div class="row"><h2>比赛回放</h2><strong id="watch"></strong></div>
+      <div id="connect" hidden><label>选择同一段原片，启用慢放和测速<input type="file" id="connectFile" accept="video/*"></label><p id="connectInfo"></p></div>
+      <div class="movie" id="movie"><video id="lens" muted playsinline preload="auto"></video><canvas id="overlay"></canvas></div>
+      <div id="deck">
+        <input id="scrub" type="range" min="0" max="1" value="0" step=".001" aria-label="全片进度">
+        <div class="transport"><button id="prevFrame">−1 帧</button><button id="toggle">播放</button><button id="nextFrame">+1 帧</button>
+        <select id="rate" aria-label="播放速度"><option value=".25">0.25 倍</option><option value=".5" selected>0.5 倍</option><option value="1">正常速度</option></select>
+        <label>帧率 <input id="hz" type="number" min="1" max="480" step="any" aria-label="每秒帧数" placeholder="输入"></label></div>
+        <p id="videoNote"></p>
+      </div>
+      <div id="shotNav"><div class="row"><h3>动作索引</h3><small>查看对应时刻 · 灰色为已排除</small></div>
+        <div id="jumpers"></div></div>
+      <p id="labErr" role="status"></p>
+    </article>
+    <article class="card tools">
+      <div class="toolTabs"><button id="techTab">技术动作</button><button id="speedTab">杀球测速</button></div>
+      <div id="techView">
+        <div class="row"><h2 id="pattern"></h2><button id="loop">重看这一拍</button></div>
+        <div id="phases"></div>
+        <div id="indicators"></div>
+        <div id="observations"></div>
+        <details><summary>指标怎么读？</summary><p>使用二维画面中最接近的有效样本。候选帧不一定是触球帧。腕高以肩中点为零，向上为正。腕高、站距和手腕相对速度都用画面中的躯干尺度归一化。准备用时指候选后首次连续两帧举拍、分腿、躯干较直的时间，缺测不等于没做动作。</p></details>
+        <button id="measureShot" class="primary">从这一拍开始测速　→</button>
+      </div>
+      <div id="speedView" hidden>
+        <div class="row"><h2>区间平均时速</h2><button class="link" id="clear">清空本拍</button></div>
+        <p>暂停到触球帧，标记时刻，再点小球场上球正下方的位置。A 和 B 要在球网两侧。</p>
+        <div class="mapGrid">
+          <div><svg id="map" viewBox="-30 -45 319 760" aria-label="单打球场俯视图，向上是远场" role="img">
+            <rect x="-23" y="0" width="305" height="670" rx="5" fill="#25745d"/>
+            <rect width="259" height="670" fill="#175544"/>
+            <path d="M0 0H259V670H0Z M0 38H259M0 632H259 M0 236H259 M0 434H259 M129.5 0V236 M129.5 434V670" stroke="#b9dacc" stroke-width="3" fill="none"/>
+            <path d="M-24 335H283" stroke="#fff" stroke-width="7"/>
+            <g font-size="24" fill="#49685b" text-anchor="middle"><text x="130" y="-14">远场</text><text x="130" y="706">近场</text></g>
+            <g id="markers"></g>
+          </svg></div>
+          <div class="measureForm">
+            <select id="kind" aria-label="球路标注"><option>未分类</option><option>杀球</option><option>高远球</option><option>吊球</option><option>平抽</option><option>其他</option></select>
+            <div id="rowA"><button id="markA">A　标记出拍</button><small id="valA"></small><label>出拍高度 <input type="number" id="heightA" min="0" max="5" step=".05" value="2.6"> m</label></div>
+            <div id="rowB"><button id="markB">B　标记接球 / 落地</button><small id="valB"></small><label>终点高度 <input type="number" id="heightB" min="0" max="5" step=".05" value="0"> m</label></div>
+            <button id="changePoint" class="link">切换标记点</button>
+          </div>
+        </div>
+        <p id="placement"></p>
+        <details id="calib"><summary>可选 · 在视频上标定场线</summary>
+          <p>固定底线后方机位可用。只点地面，空中的球不能直接换算。标定在同一机位内复用。</p>
+          <select id="layout" aria-label="标定场线"><option value="part">远端底线至近端前发球线</option><option value="full">远端底线至近端底线</option></select>
+          <button id="calibrate">开始标定</button><button id="unmap">取消标定</button>
+          <p id="calStep"></p>
+        </details>
+        <div id="answer" aria-live="polite"></div>
+        <label>每个端点的空间误差假设 <input type="number" min="0" max="3" step=".05" id="margin" value=".75"> m</label>
+        <p>高度需按实际修改，落地填 0。默认原速录像。按两端直线距离估算，计时各偏 1 帧，范围仅示意，不能推算离拍初速。</p>
+        <button class="primary" id="saveShot" disabled>保存这次测速</button>
+      </div>
+    </article>
+  </div>
+  <article class="card notes" id="records" hidden><h2>测速记录 <small>按本场标注保存，导出后可留存</small></h2><div id="savedShots"></div></article>
+</section>
+
+<footer><span id="privacy">视频留在此设备 · 不保存历史记录</span><span>参考中羽九级制 · 非官方评定　v0.2</span></footer>
+</main>
+<dialog id="method"><form method="dialog"><button class="close">关闭</button></form>
+<h2>怎样估级？</h2>
+<p>面向固定机位的羽毛球单打。先预览到球员站好时，把橙色虚线对准球网正下方两根网柱的底部。按画面远近区分球员，换边后不会跟随同一个人。选择近场或远场，也可直接在画面上拖框。框住一名球员的活动区域，留出头顶和底线空间。换边后请分段分析。</p>
+<h3>从动作到级别</h3><p>每秒最多抽取 8 帧，根据 13 个人体点观察高位伸展、准备姿态、持拍复位、横向回位，权重为 30%、25%、25%、20%。每项至少 3 个样本才参与加权。结果只在 1–6 级给出参考，常用九级制中的 7–9 级需更充分的竞技证据。</p>
+<p>目前没有用教练标注的等级数据校准。评分和相邻级别范围来自自定规则，不代表命中率或统计置信区间。远景、双打、镜像和转播切镜会干扰识别。</p>
+<h3>隐私与保存</h3><p id="methodPrivacy"></p><p>在报告中点「保存 PDF」，再选择“另存为 PDF”。数据文件不含原片，仍可能包含姿态信息，请谨慎分享。</p>
+</dialog><script type="module" src="./app.mjs"></script>
+</body></html>
