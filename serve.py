@@ -15,7 +15,7 @@ WEB = BASE / 'docs'
 MIME = {'html':'text/html', 'css':'text/css', 'mjs':'text/javascript', 'svg':'image/svg+xml'}
 lock = threading.Lock()
 engine = None
-READY = b'rallygrade-local-v2'
+READY = b'rallygrade-local-v3'
 
 
 def options(url):
@@ -56,7 +56,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(READY)
         if path=='/':
             path='/index.html'
-        if path not in ('/index.html','/style.css','/app.mjs','/score.mjs','/logo.svg','/browser.mjs','/analysis.mjs','/lab.mjs'):
+        if path not in ('/index.html','/style.css','/app.mjs','/score.mjs','/logo.svg','/browser.mjs','/analysis.mjs','/lab.mjs','/review.mjs'):
             return self.send_error(404)
         f=WEB/path[1:]
         # The static GitHub Pages build never makes a video upload request.
@@ -100,9 +100,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 send({'stage':'loading'})
                 try:
-                    from pose import frames,Detector
+                    from pose import frames,ParallelDetector
                     if engine is None:
-                        engine=Detector()
+                        engine=ParallelDetector()
                     for record in frames(path,rect,start,duration,engine,tiles=tiles):
                         send(record)
                 except (ConnectionError,TimeoutError):

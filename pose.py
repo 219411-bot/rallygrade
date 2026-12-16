@@ -1,5 +1,9 @@
 """CPU inference backend. Return only the 13 joints used by the scorer."""
 from pathlib import Path
+import os
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from threading import local
 import cv2
 import mediapipe as mp
 from mediapipe.tasks.python import vision, BaseOptions
@@ -45,8 +49,37 @@ class Detector:
         self.detector.close()
 
 
+class ParallelDetector:
+    """Independent IMAGE models per worker, with ordered, bounded delivery."""
+    def __init__(self, workers=None):
+        self.count = max(1, min(4, workers or (os.cpu_count() or 2) // 3))
+        self.state = local()
+        self.models = []
+        self.pool = ThreadPoolExecutor(max_workers=self.count, thread_name_prefix='pose')
+
+    def _run(self, crop, tiles):
+        if not hasattr(self.state, 'model'):
+            self.state.model = Detector()
+            self.models.append(self.state.model)
+        return self.state.model.scan(crop, tiles)
+
+    def submit(self, crop, tiles):
+        # Do not retain entire decoded HD frames for small player crops.
+        return self.pool.submit(self._run, crop.copy(), tiles)
+
+    def close(self):
+        self.pool.shutdown(wait=True, cancel_futures=True)
+        for model in self.models:
+            model.close()
+        self.models.clear()
+
+
 def frames(path, rect, start, duration, detector, stop=lambda: False, tiles=False):
     """Decode forward. Bounding box is normalized to the whole frame."""
+    queue = deque()
+    def ready():
+        timestamp, future = queue.popleft()
+        return {'t': timestamp, 'people': future.result()}
     cap = cv2.VideoCapture(str(path))
     try:
         if not cap.isOpened():
@@ -73,6 +106,16 @@ def frames(path, rect, start, duration, detector, stop=lambda: False, tiles=Fals
             crop = frame[y:bottom, x:right]
             if min(crop.shape[:2]) < 40:
                 raise ValueError('选区太小，请扩大范围。')
-            yield {'t': round(idx/fps, 3), 'people': detector.scan(crop, tiles)}
+            timestamp = round(idx/fps, 3)
+            if isinstance(detector, ParallelDetector):
+                queue.append((timestamp, detector.submit(crop, tiles)))
+                if len(queue) >= detector.count * 2:
+                    yield ready()
+            else:
+                yield {'t': timestamp, 'people': detector.scan(crop, tiles)}
+        while queue and not stop():
+            yield ready()
     finally:
+        for _, future in queue:
+            future.cancel()
         cap.release()

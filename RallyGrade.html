@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="zh-CN" data-local="0">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羽阶 RallyGrade · 羽毛球单打估级与逐拍分析</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCI+PHJlY3Qgd2lkdGg9IjQ0IiBoZWlnaHQ9IjQ0IiByeD0iMTMiIGZpbGw9IiMxMzNmMzUiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgzOCAyMiAyMikiPjxwYXRoIGZpbGw9IiNjOWY2NzEiIGQ9Ik0xMCAxMFExMiA3IDE2IDlMMTkgMjJoLTN6bTgtMXE0LTMgOCAwbC0yIDEzaC00em0xMCAwcTQtMiA2IDFsLTYgMTJoLTN6Ii8+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xNiAyNGgxMnYySDE2em0wIDRoMTJhNiA2IDAgMCAxLTEyIDAiLz48L2c+PC9zdmc+Cg=="><style>*{box-sizing:border-box}
+:root{--ink:#122e28;--muted:#647771;--line:#dee6e1;--accent:#14674e;--lime:#cdf777;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:#f4f7f3}
+body,h1,h2,h3,p,fieldset{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;font-weight:600}button:hover{color:var(--accent)}button:focus-visible,input:focus-visible,label:has(input:focus-visible){outline:3px solid #f5ad53;outline-offset:3px}button:disabled{cursor:default;opacity:.46}[hidden]{display:none!important}small{font-size:12px;font-weight:400;color:var(--muted)}
+.wrap{width:min(1120px,93%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.logo,nav,.intro,.cardtitle,.row,.actions,.times,.timeline,footer,.check{display:flex;align-items:center;gap:14px}
+.bar,.cardtitle,.intro,footer,.row{justify-content:space-between}
+.bar{min-height:74px}.logo{font-size:22px;font-weight:800;gap:9px}.logo b{font-size:18px;letter-spacing:-.7px}
+nav{font-size:13px;gap:22px}nav span{color:var(--accent);background:#eff7ef;border-radius:30px;padding:6px 13px}nav span:before,.eyebrow i{content:"";display:inline-block;width:7px;height:7px;background:#58ae70;border-radius:50%;margin-right:7px}
+.intro{margin:38px 0 28px;flex-wrap:wrap}
+.eyebrow{font:700 12px/1.4 'Segoe UI',sans-serif;letter-spacing:1.6px;color:var(--accent)}
+.eyebrow i{background:#f59553}
+h1{font-size:clamp(27px,3vw,40px);letter-spacing:-1.35px;line-height:1.25;margin:9px 0}
+p,footer{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;align-items:stretch}
+.card{background:white;border:1px solid var(--line);border-radius:21px;padding:25px;min-width:0;box-shadow:0 4px 12px #243f311f}
+.cardtitle{margin-bottom:20px}
+h2{font-size:18px;letter-spacing:-.5px}
+em{display:inline-block;font:700 13px/26px 'Segoe UI';vertical-align:2px;width:30px;text-align:center;background:#e9f5e6;color:var(--accent);border-radius:7px;margin-right:10px}
+.link{font-size:13px;color:var(--accent);white-space:nowrap}.link:hover{text-decoration:underline}
+.media,.options,#drop{display:flex;flex-direction:column}
+#drop{flex:1;border:1.6px dashed #a5bfad;background:radial-gradient(ellipse at center,#eaf4e7,#f8faf6);border-radius:14px;min-height:348px;align-items:center;justify-content:center;gap:9px;padding:20px 0 26px}
+#drop:hover,#drop.over{border-color:var(--accent);background:#eff8e8}
+.court{width:min(76%,355px);margin-bottom:12px}#drop strong{font-size:18px}.pick{font-size:14px;color:#fff;background:var(--ink);margin-top:10px;padding:11px 22px;border-radius:10px}
+.hint{font-size:13px;margin-top:16px}.hint:before{content:'✦';color:var(--accent);margin-right:7px}
+.options .mirror{margin:12px 0 4px}#handHint{font-size:12px}.options fieldset{padding:0;border:0;min-width:0}
+legend,.title{display:block;font-size:14px;font-weight:600;padding:0 0 9px}.title{margin-top:19px}.title small,.check small,h2 small{margin-left:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;background:#f6f8f6;padding:4px;gap:4px}
+.seg label{flex:1;text-align:center;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;left:0}
+.seg span{display:block;font-size:14px;padding:7px 0;border-radius:8px;color:var(--muted)}
+.seg input:checked+span{background:#164e41;color:#fff;font-weight:600}
+#position{font-size:12px;margin-top:7px}.times input{min-width:0;width:36%;flex:1;border:1px solid #d9e1da;border-radius:9px;background:#fafbf9;padding:8px 9px;font-variant-numeric:tabular-nums}
+.times b{font-size:13px;font-weight:400;color:var(--muted)}.check{font-size:13px;margin:19px 0 24px;gap:5px;cursor:pointer}input{accent-color:var(--accent)}
+.primary,.actions button{background:var(--lime);padding:13px 16px;border-radius:10px;color:#14392c}
+.primary{margin-top:auto;width:100%;font-weight:750;font-size:16px}.primary:disabled{background:#e5eee5;opacity:1;color:#788b80}.primary:hover:not(:disabled){background:#baf456}
+#message{color:#a34a21;font-size:13px;margin-top:8px;white-space:pre-line}#message:empty{margin:0}
+footer{margin:23px 0 36px;flex-wrap:wrap;font-size:12px}
+#screen{position:relative;background:#11251f;border-radius:13px;overflow:hidden;margin:auto;width:100%}
+#screen video{display:block;width:100%}#box{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.timeline{gap:9px;font-size:13px;padding:12px 0}#seek{flex:1;min-width:40px}.filename{font-size:12px;overflow-wrap:anywhere}
+#busy{margin-top:auto;font-size:13px}progress{width:100%;accent-color:var(--accent)}#cancel{color:#a24921}
+.actions{gap:8px}.actions button{padding:9px 15px;font-size:13px}.actions button:not(:last-child){background:#fff;border:1px solid var(--line)}
+.result{grid-template-columns:1fr 1.25fr}
+.grade{background:#113f35;color:white;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.grade .eyebrow{color:#c4e1d6}.grade h2{font-size:clamp(38px,4.5vw,60px);line-height:1.3;margin:20px 0 7px;letter-spacing:-2px;color:var(--lime)}
+.grade p,#reason{color:#d0e3d9}#reason{font-size:13px;white-space:pre-line;margin:16px 0 24px}
+.counts{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:14px;border-top:1px solid #ffffff33}
+.counts b{font-size:24px;display:block}.counts span{font-size:12px;color:#c3dbd2}
+.metric{margin-top:16px;font-size:14px}.metric p{font-size:12px}.track{height:6px;border-radius:6px;background:#edf1ed;margin:7px 0;overflow:hidden}.track div{height:100%;background:#26825e}
+.review,.notes{margin-top:20px}#previews{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.preview{border:1px solid var(--line);border-radius:11px;overflow:hidden;padding-bottom:8px}.preview canvas{width:100%;height:auto;display:block;background:#e6eeeb}.preview button{width:100%;text-align:left;font-size:13px}.preview span,.preview label{display:block;padding:6px 10px 0}.preview label{font-size:12px;color:var(--muted);cursor:pointer}.preview.excluded canvas{opacity:.36}
+#replay{display:block;max-height:60vh;width:100%;margin:14px auto 0;background:#102a22}.notes p,dialog p{margin:10px 0;font-size:14px;line-height:1.9}
+dialog{border:0;color:inherit;border-radius:20px;padding:27px;width:min(94%,560px)}dialog::backdrop{background:#0a282188}.close{float:right;color:var(--accent);font-size:13px}h3{font-size:15px;margin-top:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.intro{margin:26px 0 19px}.card{padding:18px}#drop{min-height:275px}.court{max-width:255px}.bar{min-height:62px}.logo{font-size:18px}.logo img{width:32px;height:32px}nav{gap:11px;font-size:12px}.logo b{font-size:15px}#previews{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.logo b{display:none}.intro p{font-size:13px}.cardtitle{flex-wrap:wrap;gap:5px}.actions button{padding:8px 10px}#previews{grid-template-columns:1fr}.timeline small{font-size:11px}.check small{font-size:11px}footer{gap:7px}}
+@media print{*{print-color-adjust:exact}.wrap{width:100%}nav,button:not(.evidence),.actions,#replay,.review label{display:none!important}.card{box-shadow:none;border-radius:8px;break-inside:avoid;padding:12px}.review{break-inside:auto}#previews{grid-template-columns:repeat(3,1fr)}.preview{break-inside:avoid}.preview.excluded{display:none}.grid{grid-template-columns:1fr 1fr;gap:10px}.grade h2{font-size:34px}.intro{margin:13px 0}.metric{margin-top:7px}.bar{min-height:55px}footer{margin:12px 0}}
+
+/* Video review and court controls */
+.netControl,.entry,.transport,#savedShots>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.netControl{font-size:13px;background:#fff6e9;border-radius:10px;padding:9px 12px;margin-bottom:10px}
+#floor{flex:1;min-width:60px;accent-color:#bc591a}#netValue{width:45px;text-align:right}
+.quiet,.toolTabs,.entry,#connect{background:#e6f1e9;border-radius:12px}
+.quiet{margin-top:9px;padding:10px;color:var(--accent);font-size:14px}
+.entry{justify-content:space-between;padding:17px 22px;margin-bottom:20px}
+.entry p,#savedList p,#lab p,#lab label,#lab summary{font-size:13px;line-height:1.75}
+#savedList p{margin:0 0 10px}
+.labGrid{display:grid;grid-template-columns:1.35fr 1fr;gap:19px;align-items:start}
+#lab .row{flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#watch,#jumpers,#phases,#answer,#indicators,.measureForm{font-variant-numeric:tabular-nums}
+#watch,#placement,#loop{color:var(--accent)}
+#connect{padding:12px;margin:10px 0}#connectFile{display:block;width:100%;margin-top:6px}
+.movie{position:relative;background:#102a22;border-radius:12px;overflow:hidden;margin:auto}
+#lens{width:100%;display:block}#overlay{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#scrub{display:block;width:100%;margin:14px 0}
+#lab input[type=number],#lab select,.transport button,#jumpers button,#phases button,#calib button,.measureForm button:not(.link),#savedShots button{
+ line-height:1.55;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:8px 10px;border-radius:9px;background:#f5f8f5;border:1px solid var(--line);max-width:100%}
+#lab input[type=number]{width:75px;background:white;padding:6px 7px}
+#lab select{cursor:pointer}#lab button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #74af91}
+#lab p{margin:10px 0}#labErr{color:#aa4016}#labErr:empty{display:none}
+#jumpers{display:flex;flex-wrap:wrap;gap:7px}
+#jumpers .out{opacity:.48;text-decoration:line-through}
+.toolTabs{padding:5px;display:flex;gap:5px;margin-bottom:20px}.toolTabs button{flex:1;border-radius:9px;padding:10px 0}
+.toolTabs .on,#jumpers button.on,.measureForm .active button{background:#194f40;color:white}
+#loop{font-size:13px}
+#phases,#indicators{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#phases button{padding:12px 1px;background:white}
+#phases span,#phases small,#indicators b,#answer>*{display:block}
+#phases span{margin:6px auto}#phases button.chosen,.measureForm .active{border-color:#23825e;background:#f1fae5}
+#indicators{margin:18px auto;gap:12px 4px}
+#indicators b{font-size:16px;margin-top:4px;overflow-wrap:anywhere}
+#observations{border-left:3px solid #abd960;padding-left:12px}#observations p{color:#314e43}
+#lab details{margin:15px 0}#lab summary{cursor:pointer;color:var(--accent);font-weight:600}
+.mapGrid{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:14px;align-items:center}
+#map{display:block;width:100%;max-height:370px;cursor:crosshair;touch-action:manipulation}
+.measureForm>div{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:12px}
+.measureForm small{display:block;margin:5px 0}#kind,.measureForm button{width:100%}
+#calib select{display:block;margin:8px 0}
+#answer{border-radius:13px;background:#124b3c;color:white;padding:15px 18px;margin:15px 0}
+#answer b{font-size:28px;color:var(--lime)}#answer small{color:#d1e7dc;margin-top:5px}
+#savedShots>div{margin-top:10px}#savedShots button:first-child{text-align:left;flex:1}
+@media(max-width:920px){.labGrid{grid-template-columns:1fr}.mapGrid{grid-template-columns:minmax(96px,35%) 1fr}#lab .card{padding:16px}}
+@media(max-width:430px){.measureForm>div{padding:6px}.mapGrid{gap:7px}#lab input[type=number]{width:60px}#indicators{grid-template-columns:1fr 1fr}.transport{gap:6px}}
+@media print{.entry,#deck,#connect,.toolTabs{display:none!important}}
+
+/* Session overview */
+:root{--paper:#f7faf7;--shade:#eaf4eb;--warm:#fa9041}
+button,select{transition:background-color .12s ease,box-shadow .12s ease}
+button:focus-visible,select:focus-visible{outline:3px solid #e88132;outline-offset:2px}
+#setup .intro{margin:30px 0 22px}
+#setup h1{font-size:clamp(26px,3.1vw,38px)}
+#setup .intro p{font-size:14px}
+#setup .card{box-shadow:0 5px 16px #1439260a}
+#setup #drop{min-height:330px}
+#busy{margin:12px 0}
+#progress{font-variant-numeric:tabular-nums}
+.netTools,.cacheTip,#performance,.axisNote,.dashboard p,.dashboard summary,.filters,#pageNote,.stepper{font-size:13px}
+.netTools{justify-content:start;margin:8px 0;align-items:center;flex-wrap:wrap;gap:5px 10px}
+.netTools span,#pageNote,.dashboard p{color:var(--muted)}
+.netTools button,.filters button,.stepper button{border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--accent);background:var(--paper)}
+.netTools button:hover,.filters button:hover,.stepper button:hover{background:var(--shade)}
+#performance,.cacheTip{color:var(--accent);margin:0 0 12px;line-height:1.8}
+.cacheTip{background:var(--shade);border-radius:9px;padding:8px 11px}
+#result .intro{margin-bottom:12px}
+.dashboard{margin-top:20px;box-shadow:0 5px 16px #1439260a}
+#axis{display:flex;gap:3px;margin:14px 0 5px;align-items:end}
+#axis button{height:72px;flex:1;position:relative;background:#edf3ed;border-radius:4px;min-width:0}
+#axis button span{display:block;position:absolute;bottom:0;left:0;width:100%;background:#3c9173;border-radius:4px}
+#axis button:hover span,#axis button:focus span{background:#135844}
+#axis i{position:absolute;left:50%;transform:translateX(-50%);top:4px;width:9px;height:9px;border-radius:50%;background:var(--warm);border:1px solid white}
+.axisNote{color:#946034;font-variant-numeric:tabular-nums}
+#bucket{min-height:25px;padding-top:6px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+#stats>div{border-radius:11px;padding:14px;background:var(--paper);border:1px solid var(--line)}
+#stats strong{display:block;margin:3px 0;font-size:clamp(16px,1.6vw,21px);font-variant-numeric:tabular-nums}
+#stats>div:last-child strong{font-size:clamp(14px,1.4vw,18px)}
+#mix{font-size:14px;font-weight:600;color:var(--accent);margin:12px 0}
+.dashboard summary{cursor:pointer}.dashboard p{margin-top:7px}
+.filters,.tagTools,.stepper{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.filters{margin-bottom:14px}.filters span{margin-right:auto;color:var(--muted)}
+.tagTools,.stepper{justify-content:space-between;margin-top:10px}
+.tagTools{padding:0 10px}.tagTools label{padding:0;font-size:13px}
+.tagTools select,.filters select,#compare{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);padding:6px 10px;border-radius:8px;color:var(--ink);background:white}
+#pageNote{margin-top:15px}
+#compareBlock{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+#compare{display:block;margin:6px 0;width:100%}
+#comparison table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#comparison :is(td,th){padding:7px 6px;border-bottom:1px solid var(--line)}
+#comparison :is(td,th):first-child{text-align:left}
+#comparison td:nth-child(2){background:#eef8e7;font-weight:700}
+@media(max-width:860px){#stats{grid-template-columns:1fr 1fr}.filters{gap:6px}#stats>div{padding:9px}#axis{gap:2px}}
+@media(max-width:520px){#axis{gap:1px}#axis i{width:6px;height:6px}.axisNote span{font-size:10px}.filters span{min-width:40%}.dashboard .row{flex-wrap:wrap;gap:6px}.axisNote{gap:3px}.intro .actions{flex-wrap:wrap}.dashboard small{font-size:11px}#stats{gap:6px}#stats strong{font-size:16px}.tagTools{padding:0 14px}}
+@media print{#axis button{display:block!important}.filters select,.dashboard summary,#bucket,#pageNote{display:none!important}.dashboard{margin-top:10px}.dashboard #stats{grid-template-columns:repeat(4,1fr)}#stats>div{padding:6px}#stats strong{font-size:14px}.tagTools select{appearance:none;border:none}.preview .tagTools{margin-top:1px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCI+PHJlY3Qgd2lkdGg9IjQ0IiBoZWlnaHQ9IjQ0IiByeD0iMTMiIGZpbGw9IiMxMzNmMzUiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgzOCAyMiAyMikiPjxwYXRoIGZpbGw9IiNjOWY2NzEiIGQ9Ik0xMCAxMFExMiA3IDE2IDlMMTkgMjJoLTN6bTgtMXE0LTMgOCAwbC0yIDEzaC00em0xMCAwcTQtMiA2IDFsLTYgMTJoLTN6Ii8+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xNiAyNGgxMnYySDE2em0wIDRoMTJhNiA2IDAgMCAxLTEyIDAiLz48L2c+PC9zdmc+Cg==" width="40" height="40" alt="">羽阶 <b>RallyGrade</b></div>
+  <nav><button id="help">估级方法</button><span id="mode">浏览器处理</span><button id="exit" hidden>退出</button></nav>
+</div></header>
+<main class="wrap">
+<section id="setup">
+  <div class="intro"><div><div class="eyebrow"><i></i> RALLYGRADE　/　单打复盘 03</div>
+    <h1>选一侧球员，逐拍看表现。</h1>
+    <p>上传单打录像，查看中羽参考等级、准备姿态和回位。用慢放标记击球，估算区间球速。</p></div>
+  </div>
+  <div class="grid">
+  <article class="card media">
+    <div class="cardtitle"><h2><em>01</em>比赛视频</h2><button class="link" id="change" hidden>更换视频</button></div>
+    <input type="file" id="file" hidden accept="video/*,.mkv,.mov,.mp4,.webm,.avi">
+    <button id="drop">
+      <svg class="court" viewBox="0 0 360 165" aria-hidden="true">
+       <defs><linearGradient id="a" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#1c6552"/><stop offset="1" stop-color="#0f3b33"/></linearGradient></defs>
+       <path fill="#dae8ce" d="M30 144 213 68l119 31-183 65z"/>
+       <path fill="url(#a)" d="M29 133 206 52l125 39-181 71z"/>
+       <g fill="none" stroke="#d8f1d5" stroke-width="1.1"><path d="M45 132 206 59l108 33-163 63zM59 136 221 63m-85 88L298 87M72 120l107 25M184 69l107 32M103 105l109 27M150 84l107 30M99 144l57-25m50-21 55-22"/></g>
+       <path d="M124 68l111 28v28L124 96Z" fill="#34645e" opacity=".86"/><path d="M124 98V68l111 28v29" fill="none" stroke="#f8fbea" stroke-width="2"/>
+       <path d="M106 120Q153-22 243 43" stroke="#e4904a" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+       <g transform="translate(244 43) rotate(-49)"><path d="M-10-20H10L5-4H-5Z" fill="white" stroke="#1b5446"/><path d="M-4-20 -2-4M4-20 2-4" fill="none" stroke="#1b5446"/><rect x="-5" y="-5" width="10" height="4" fill="#c2ef5f"/><path d="M-5-1h10a5 5 0 0 1-10 0" fill="#13483b"/></g>
+      </svg>
+      <strong>点击选择视频，或拖到这里</strong><small>建议 H.264 MP4 · 固定机位 · 30 秒以上</small>
+      <span class="pick">＋　选择比赛视频</span>
+    </button>
+    <div id="editor" hidden>
+      <div id="screen"><video playsinline muted preload="auto" id="clip"></video><canvas id="box"></canvas></div>
+      <div class="timeline"><button id="play">播放</button><input id="seek" aria-label="预览进度" type="range" min="0" max="1" step=".04" value="0"><small id="clock"></small></div>
+      <div class="netControl"><label for="floor">球网地面线</label><input type="range" id="floor" min="12" max="92" step=".5" value="66"><output id="netValue">66%</output></div>
+      <div class="row netTools"><button id="posts">点两根网柱校准</button><span id="postTip" role="status">橙线对准网柱底部，倾斜机位可点两端。</span></div>
+      <p class="filename" id="filename"></p>
+    </div>
+    <p class="hint" id="tip">选择单打回合，尽量拍全头顶、球拍与双脚。</p>
+  </article>
+  <article class="card options">
+    <div class="cardtitle"><h2><em>02</em>评估对象</h2><button class="link" id="reset">重置</button></div>
+    <fieldset id="settings">
+    <legend>球员位置</legend>
+    <div class="seg"><label><input type="radio" name="side" value="near"><span>近场</span></label><label><input type="radio" name="side" value="far" checked><span>远场</span></label></div>
+    <p id="position">远场会放大分区识别，分析耗时稍长。</p>
+    <label class="title">持拍手</label>
+    <div class="seg"><label><input type="radio" name="hand" value="right" checked><span>右手</span></label><label><input type="radio" name="hand" value="left"><span>左手</span></label></div>
+    <label class="check mirror"><input type="checkbox" id="mirror" checked> 原片已左右镜像，校正持拍侧</label>
+    <p id="handHint">请选球员本人惯用手。普通未镜像录像请取消勾选。</p>
+    <label class="title" for="start">分析时段 <small>单位为秒</small></label>
+    <div class="times"><input type="number" id="start" min="0" step="1" value="0" aria-label="起点秒数"><b>至</b><input id="end" type="number" min="1" step="1" placeholder="片尾" aria-label="结束秒数"><button id="all" type="button" class="link">全片</button></div>
+    <label class="check"><input id="tiles" type="checkbox" checked> 小目标增强 <small>分成三个区域识别</small></label>
+    <p class="cacheTip" id="cacheTip" hidden>已保留本次识别。保持选框和增强模式不变，可缩短时段或调整持拍手、镜像及网线后快速重算。</p>
+    </fieldset>
+    <button class="primary" id="run" disabled>分析远场球员　→</button>
+    <button id="direct" class="quiet" disabled>只测球速 · 无需先估级</button>
+    <div id="busy" hidden><div class="row"><span id="progress"></span><button id="cancel">取消分析</button></div><progress max="100" value="0"></progress></div>
+    <p id="message" role="status"></p>
+  </article>
+  </div>
+</section>
+<section id="result" hidden>
+  <div class="intro"><div><div class="eyebrow"><i></i> MATCH REVIEW &nbsp;/&nbsp; 单打</div><h1>本场估级报告</h1><p id="details"></p></div>
+    <div class="actions"><button id="back">重新选片</button><button id="csv">导出 CSV</button><button id="json">JSON</button><button id="print">保存 PDF</button></div>
+  </div>
+  <div id="performance" role="status"></div>
+  <div class="entry"><div><b id="labSide">逐拍复盘</b><p>看动作前后变化，慢放对照，标记出拍和接球测均速。</p></div>
+    <div class="actions"><button id="speedOpen">杀球测速</button><button id="techOpen">逐拍技术分析　↗</button></div></div>
+    <div id="savedList"></div>
+  <div class="grid result">
+    <article class="card grade"><div class="eyebrow">中羽参考等级 · 实验版</div>
+      <h2 id="level"></h2><p id="range"></p><div id="reason"></div>
+      <div class="counts" id="counts"></div>
+    </article>
+    <article class="card"><h2>动作观察 <small>各项上限 100</small></h2><div id="metrics"></div></article>
+  </div>
+  <article class="card dashboard">
+    <div class="row"><h2>全场时间轴</h2><small id="axisLabel"></small></div>
+    <div id="axis" aria-label="按时间段查看跟踪覆盖和挥拍候选"></div>
+    <div class="row axisNote"><small id="axisStart"></small><span>绿色高度表示覆盖率　● 橙点表示有候选动作</span><small id="axisEnd"></small></div>
+    <p id="bucket" role="status">点有橙点的时间段，直接复盘该段第一拍。</p>
+    <div id="stats"></div>
+    <div id="mix"></div>
+    <details><summary>哪些画面没有计入？</summary><p id="omitted"></p></details>
+  </article>
+  <article class="card review" id="review">
+    <div class="cardtitle"><h2>关键帧复核</h2><small>橙点标出持拍腕 · 点击帧图核对球员和持拍侧</small></div>
+    <div class="filters"><select id="filter" aria-label="筛选候选动作"><option value="all">全部动作</option><option value="high">高位挥拍</option><option value="complete">三阶段完整</option><option value="out">已排除</option><option value="tag">已标球路</option></select><span id="pageInfo"></span>
+      <button id="pagePrev">上一页</button><button id="pageNext">下一页</button></div>
+    <div id="previews"></div><p id="pageNote">每页最多 6 张图。打印保留本页已勾选图，导出表格包含全部候选及测速记录。</p>
+  </article>
+  <article class="card notes"><h2>如何解读</h2><p id="advice"></p>
+  <p>场上位置由选区和球网地面线共同判断，遮挡时可能跟错人。手腕快速移动不一定击中了球。测速依赖手动标记，未自动追踪羽球落点、击球质量、得失分或对手水平，不能由此认定真实段位。</p></article>
+</section>
+<section id="lab" hidden>
+  <div class="intro"><div><div class="eyebrow"><i></i> SHOT REVIEW　/　逐拍复盘</div>
+    <h1 id="target"></h1><p id="focusHint"></p></div>
+    <div class="actions"><button id="leaveLab">返回</button><button id="labDownload">导出复盘数据</button></div></div>
+  <div class="labGrid">
+    <article class="card desk">
+      <div class="row"><h2>比赛回放</h2><strong id="watch"></strong></div>
+      <div id="connect" hidden><label>选择同一段原片，启用慢放和测速<input type="file" id="connectFile" accept="video/*"></label><p id="connectInfo"></p></div>
+      <div class="movie" id="movie"><video id="lens" muted playsinline preload="auto"></video><canvas id="overlay"></canvas></div>
+      <div id="deck">
+        <input id="scrub" type="range" min="0" max="1" value="0" step=".001" aria-label="全片进度">
+        <div class="transport"><button id="prevFrame">−1 帧</button><button id="toggle">播放</button><button id="nextFrame">+1 帧</button>
+        <select id="rate" aria-label="播放速度"><option value=".25">0.25 倍</option><option value=".5" selected>0.5 倍</option><option value="1">正常速度</option></select>
+        <label>帧率 <input id="hz" type="number" min="1" max="480" step="any" aria-label="每秒帧数" placeholder="输入"></label></div>
+        <p id="videoNote"></p>
+      </div>
+      <div id="shotNav"><div class="row"><h3>动作索引</h3><small>查看对应时刻 · 灰色为已排除</small></div>
+        <div id="jumpers"></div>
+        <div class="stepper"><button id="earlier">← 上一拍</button><button id="later">下一拍 →</button></div>
+        <p>快捷键　J / K 换拍　← / → 逐帧　空格播放或暂停</p></div>
+      <p id="labErr" role="status"></p>
+    </article>
+    <article class="card tools">
+      <div class="toolTabs"><button id="techTab">技术动作</button><button id="speedTab">杀球测速</button></div>
+      <div id="techView">
+        <div class="row"><h2 id="pattern"></h2><button id="loop">重看这一拍</button></div>
+        <div id="phases"></div>
+        <div id="indicators"></div>
+        <div id="observations"></div>
+        <div id="compareBlock"><label for="compare">选另一拍作对照</label><select id="compare"></select><div id="comparison"></div></div>
+        <details><summary>指标怎么读？</summary><p>使用二维画面中最接近的有效样本。候选帧不一定是触球帧。腕高以肩中点为零，向上为正。腕高、站距和手腕相对速度都用画面中的躯干尺度归一化。准备用时指候选后首次连续两帧举拍、分腿、躯干较直的时间，缺测不等于没做动作。</p></details>
+        <button id="measureShot" class="primary">从这一拍开始测速　→</button>
+      </div>
+      <div id="speedView" hidden>
+        <div class="row"><h2>区间平均时速</h2><button class="link" id="clear">清空本拍</button></div>
+        <p>暂停到触球帧，标记时刻，再点小球场上球正下方的位置。A 和 B 要在球网两侧。</p>
+        <div class="mapGrid">
+          <div><svg id="map" viewBox="-30 -45 319 760" aria-label="单打球场俯视图，向上是远场" role="img">
+            <rect x="-23" y="0" width="305" height="670" rx="5" fill="#25745d"/>
+            <rect width="259" height="670" fill="#175544"/>
+            <path d="M0 0H259V670H0Z M0 38H259M0 632H259 M0 236H259 M0 434H259 M129.5 0V236 M129.5 434V670" stroke="#b9dacc" stroke-width="3" fill="none"/>
+            <path d="M-24 335H283" stroke="#fff" stroke-width="7"/>
+            <g font-size="24" fill="#49685b" text-anchor="middle"><text x="130" y="-14">远场</text><text x="130" y="706">近场</text></g>
+            <g id="markers"></g>
+          </svg></div>
+          <div class="measureForm">
+            <select id="kind" aria-label="球路标注"><option>未分类</option><option>杀球</option><option>高远球</option><option>吊球</option><option>平抽</option><option>其他</option></select>
+            <div id="rowA"><button id="markA">A　标记出拍</button><small id="valA"></small><label>出拍高度 <input type="number" id="heightA" min="0" max="5" step=".05" value="2.6"> m</label></div>
+            <div id="rowB"><button id="markB">B　标记接球 / 落地</button><small id="valB"></small><label>终点高度 <input type="number" id="heightB" min="0" max="5" step=".05" value="0"> m</label></div>
+            <button id="changePoint" class="link">切换标记点</button>
+          </div>
+        </div>
+        <p id="placement"></p>
+        <details id="calib"><summary>可选 · 在视频上标定场线</summary>
+          <p>固定底线后方机位可用。只点地面，空中的球不能直接换算。标定在同一机位内复用。</p>
+          <select id="layout" aria-label="标定场线"><option value="part">远端底线至近端前发球线</option><option value="full">远端底线至近端底线</option></select>
+          <button id="calibrate">开始标定</button><button id="unmap">取消标定</button>
+          <p id="calStep"></p>
+        </details>
+        <div id="answer" aria-live="polite"></div>
+        <label>每个端点的空间误差假设 <input type="number" min="0" max="3" step=".05" id="margin" value=".75"> m</label>
+        <p>高度需按实际修改，落地填 0。默认原速录像。按两端直线距离估算，计时各偏 1 帧，范围仅示意，不能推算离拍初速。</p>
+        <button class="primary" id="saveShot" disabled>保存这次测速</button>
+      </div>
+    </article>
+  </div>
+  <article class="card notes" id="records" hidden><h2>测速记录 <small>按本场标注保存，导出后可留存</small></h2><div id="savedShots"></div></article>
+</section>
+
+<footer><span id="privacy">视频留在此设备 · 不保存历史记录</span><span>参考中羽九级制 · 非官方评定　v0.3</span></footer>
+</main>
+<dialog id="method"><form method="dialog"><button class="close">关闭</button></form>
+<h2>怎样估级？</h2>
+<p>面向固定机位的羽毛球单打。先预览到球员站好时，把橙色虚线对准球网正下方两根网柱的底部。按画面远近区分球员，换边后不会跟随同一个人。选择近场或远场，也可直接在画面上拖框。框住一名球员的活动区域，留出头顶和底线空间。换边后请分段分析。</p>
+<h3>从动作到级别</h3><p>每秒最多抽取 8 帧，根据 13 个人体点观察高位伸展、准备姿态、持拍复位、横向回位，权重为 30%、25%、25%、20%。每项至少 3 个样本才参与加权。结果只在 1–6 级给出参考，常用九级制中的 7–9 级需更充分的竞技证据。</p>
+<p>目前没有用教练标注的等级数据校准。评分和相邻级别范围来自自定规则，不代表命中率或统计置信区间。远景、双打、镜像和转播切镜会干扰识别。</p>
+<h3>隐私与保存</h3><p id="methodPrivacy"></p><p>在报告中点「保存 PDF」，再选择“另存为 PDF”。数据文件不含原片，仍可能包含姿态信息，请谨慎分享。</p>
+</dialog><script type="module">const modules = {};
+modules.analysis = (()=>{
+// Video clock in seconds. World coordinates in metres, origin at far-left singles corner.
+const COURT = {width:5.18, length:13.40, net:6.70, service:1.98}
+const round=(n,d=2)=>Number(n.toFixed(d))
+const median=arr=>[...arr].sort((a,b)=>a-b)[Math.floor(arr.length/2)]
+const clock=t=>Math.floor(Math.round(t*1000)/60000)+':'+((Math.round(t*1000)%60000)/1000).toFixed(3).padStart(6,'0')
+
+function flight({a,b,hz,margin=.5}){
+  if(![a?.t,b?.t,hz,margin].every(Number.isFinite)||a.t<0||b.t<=a.t)
+    throw Error('按先后顺序标出出拍和接球或落地时刻。')
+  if(hz<1||hz>480||margin<0||margin>3)throw Error('请检查帧率与位置误差。')
+  for(const p of [a,b]){
+    if(![p.x,p.y,p.z].every(Number.isFinite)||p.z<0||p.z>5||p.x<0||p.x>COURT.width||p.y<0||p.y>COURT.length)
+      throw Error('请在单打场内标记两个落地投影，并检查高度。')
+  }
+  if((a.y-COURT.net)*(b.y-COURT.net)>=0)throw Error('两点须分居球网两侧。')
+  const dt=b.t-a.t, delta=2/hz
+  if(dt*hz<4.999)throw Error('两次标记之间不足 5 个帧间隔，时间误差太大。')
+  const ground=Math.hypot(a.x-b.x,a.y-b.y)
+  const length=Math.hypot(ground,a.z-b.z)
+  if(length<=2*margin)throw Error('估计距离相对标注误差太小，请重新定位。')
+  const speed=length*3.6/dt
+  // Triangle inequality for independent endpoint errors; one frame per endpoint.
+  return {distance:round(length),ground:round(ground),seconds:round(dt,4),
+    intervals:round(dt*hz,1),kmh:Math.round(speed),
+    range:[Math.floor(3.6*(length-2*margin)/(dt+delta)),
+           Math.ceil(3.6*(length+2*margin)/(dt-delta))]}
+}
+
+// Rectification of four floor intersections. Never apply directly to an airborne shuttle.
+function projection(corners,full=false){
+  if(corners.length!==4||corners.some(p=>!p.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))
+    throw Error('请按顺序在画面上选四个交点。')
+  const [a,b,c,d]=corners
+  if(a[0]>=b[0]||d[0]>=c[0]||a[1]>=d[1]||b[1]>=c[1])
+    throw Error('请按远左、远右、近右、近左顺序重选。')
+  const length=full?COURT.length:COURT.net+COURT.service
+  const dest=[[0,0],[COURT.width,0],[COURT.width,length],[0,length]]
+  const m=[]
+  for(let i=0;i<4;i++){
+    const [x,y]=corners[i],[X,Y]=dest[i],q=corners[(i+1)%4],r=corners[(i+2)%4]
+    if((q[0]-x)*(r[1]-y)-(q[1]-y)*(r[0]-x)<.002)
+      throw Error('标定区域太小或交点顺序不正确，请重选。')
+    m.push([x,y,1,0,0,0,-X*x,-X*y,X],[0,0,0,x,y,1,-Y*x,-Y*y,Y])
+  }
+  for(let k=0;k<8;k++){
+    let pivot=k
+    for(let i=k+1;i<8;i++)if(Math.abs(m[i][k])>Math.abs(m[pivot][k]))pivot=i
+    ;[m[k],m[pivot]]=[m[pivot],m[k]]
+    const div=m[k][k]
+    if(Math.abs(div)<1e-9)throw Error('请重新标定。')
+    m[k]=m[k].map(v=>v/div)
+    for(let i=0;i<8;i++)if(i!==k)m[i]=m[i].map((v,j)=>v-m[i][k]*m[k][j])
+  }
+  const h=m.map(r=>r[8])
+  return ([x,y])=>{
+    const z=h[6]*x+h[7]*y+1
+    const X=(h[0]*x+h[1]*y+h[2])/z,Y=(h[3]*x+h[4]*y+h[5])/z
+    if(!Number.isFinite(X+Y)||X< -1e-7||Y< -1e-7||X>COURT.width+1e-7||Y>COURT.length+1e-7)
+      throw Error('投影落在单打界外，请核对标定点或直接点小球场。')
+    return {x:round(X)||0,y:round(Y)||0}
+  }
+}
+
+// Independent of the level rules. Missing body parts stay missing.
+function pose(f){
+  if(!f)return null
+  const legs=[7,8,9,10,11,12].every(k=>f.raw[k][2]>=.55)
+  return {t:f.t,elbow:f.reliable&&f.elbow>=25?Math.round(f.elbow):null,
+    wrist:f.reliable?round(f.reach):null,lean:Math.round(Math.asin(Math.min(1,f.tilt))*180/Math.PI),
+    stance:legs?round(f.span):null,bend:legs?Math.round(f.bend):null,points:f.raw}
+}
+function describe(frames,t){
+  let idx=0,end=frames.length
+  while(idx<end){
+    const mid=(idx+end)>>>1
+    if(frames[mid].t<t-.001)idx=mid+1
+    else end=mid
+  }
+  if(idx===frames.length||Math.abs(frames[idx].t-t)>.002)return null
+  const peak=frames[idx]
+  const local=[peak]
+  for(const dir of [-1,1]){
+    for(let j=idx+dir;j>=0&&j<frames.length;j+=dir){
+      const f=frames[j]
+      if(Math.abs(f.t-t)>1.18||Math.abs(f.t-frames[j-dir].t)>.28)break
+      local.push(f)
+    }
+  }
+  local.sort((a,b)=>a.t-b.t)
+  const closest=(time,tolerance)=>local.filter(f=>Math.abs(f.t-time)<=tolerance)
+    .sort((a,b)=>Math.abs(a.t-time)-Math.abs(b.t-time))[0]
+  const pre=pose(closest(t-.36,.14)),strike=pose(peak),post=pose(closest(t+.56,.18))
+  const after=local.filter(f=>f.t>=t+.3&&f.t<=t+1.05)
+  const ready=after.find((f,i)=>{
+    const ok=x=>x?.reliable&&x.reach>=-.52&&x.tilt<.38&&x.span>.55&&
+      Math.min(x.raw[11][2],x.raw[12][2])>.55
+    return ok(f)&&ok(after[i+1])&&after[i+1].t-f.t<=.20
+  })
+  const speed=[]
+  for(let i=1;i<local.length;i++){
+    const f=local[i],p=local[i-1],dt=f.t-p.t
+    if(f.reliable&&p.reliable&&dt>.01&&dt<.21&&Math.abs(f.t-t)<=.27)
+      speed.push(Math.hypot(f.relative[0]-p.relative[0],f.relative[1]-p.relative[1])/(median([f.scale,p.scale])*dt))
+  }
+  const high=strike.wrist!==null&&strike.wrist>.38
+  const tips=[]
+  if(high)tips.push(strike.elbow===null?'肘角投影不清，请结合慢放看持拍臂的伸展过程。':strike.elbow>=145?'高位样本中持拍臂较伸展。对照慢放，确认球在身体前上方还是身后。':'抬腕较高，但画面中肘部仍弯曲。查看紧接着的几帧，确认是不是还在引拍。')
+  else if(strike.wrist!==null)tips.push('这一帧没有明显的高位抬腕。先确认是平抽、网前处理，还是没有采到最高点。')
+  if(strike.lean>=25)tips.push('躯干在画面中偏斜较大。结合来球方向检查侧向伸展后能否及时站稳。')
+  if(post?.stance!=null&&post.stance<.55)tips.push('随后的画面中双脚横向间距较小。检查是否正处在并步过渡，下一拍前有没有重新分开。')
+  if(pre?.wrist!=null&&pre.wrist<-.8)tips.push('候选动作前持拍手位置较低，可以对比同类回合的举拍时机。')
+  if(ready)tips.push('后续连续两帧出现举拍、分腿并保持躯干较直的姿态，可回看这一段衔接。')
+  if(!post||!pre)tips.push('动作前后存在跟踪缺口，缺失阶段不作评价。')
+  if(!tips.length)tips.push('对照慢放检查出拍后的第一步和下一拍的准备位置。')
+  return {pre,strike,post,pattern:high?'高位挥拍':strike.wrist==null?'持拍手不清':strike.wrist<-.55?'低位处理':'肩部附近挥拍',
+    ready:ready?round(ready.t-t,3):null,wristRate:speed.length?round(Math.max(...speed),1):null,tips}
+}
+
+// Inspect only MP4/MOV metadata boxes. Never read mdat into memory.
+async function frameRate(file){
+  const view=async (pos,len)=>new DataView(await file.slice(pos,pos+len).arrayBuffer())
+  async function find(start,end,name){
+    let pos=start
+    const out=[]
+    for(let n=0;pos+8<=end&&n<512;n++){
+      const h=await view(pos,16)
+      let size=h.getUint32(0),header=8
+      if(size===1){size=Number(h.getBigUint64(8));header=16}
+      if(!size)size=end-pos
+      if(size<header||pos+size>end)break
+      if(String.fromCharCode(...new Uint8Array(h.buffer,4,4))===name)out.push([pos+header,pos+size])
+      pos+=size
+    }
+    return out
+  }
+  const one=async (box,key)=>(await find(...box,key))[0]
+  try{
+    const moov=await one([0,file.size],'moov')
+    for(const tr of await find(...moov,'trak')){
+      const mdia=await one(tr,'mdia'),hdlr=await one(mdia,'hdlr')
+      if((await view(hdlr[0]+8,4)).getUint32(0)!==0x76696465)continue
+      const md=await view((await one(mdia,'mdhd'))[0],32)
+      const scale=md.getUint32(md.getUint8(0)===1?20:12)
+      const st=await one(await one(await one(mdia,'minf'),'stbl'),'stts')
+      const count=(await view(st[0]+4,4)).getUint32(0)
+      if(!count||count>100000||st[0]+8+count*8>st[1])return null
+      const table=await view(st[0]+8,count*8)
+      let ticks=0,frames=0,min=Infinity,max=0
+      for(let i=0;i<count;i++){
+        const n=table.getUint32(i*8),d=table.getUint32(i*8+4)
+        ticks+=n*d;frames+=n;min=Math.min(min,d);max=Math.max(max,d)
+      }
+      const hz=scale*frames/ticks
+      if(hz>=1&&hz<=480)return {hz:round(hz,4),variable:max-min>Math.max(1,min*.02)}
+    }
+  }catch{}
+  return null
+}
+
+return {COURT,clock,flight,projection,describe,frameRate}
+})();
+modules.browser = (()=>{
+// GitHub Pages path. Only the runtime and model are downloaded; file bytes stay here.
+let detector
+async function init(){
+  const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
+  const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs')
+  const files=await FilesetResolver.forVisionTasks(root+'/wasm')
+  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
+  return PoseLandmarker.createFromOptions(files,{
+    baseOptions:{modelAssetPath,delegate:'CPU'},runningMode:'IMAGE',
+    numPoses:3,minPoseDetectionConfidence:.30,minPosePresenceConfidence:.36
+  })
+}
+function seek(video,t,signal){
+  if(Math.abs(video.currentTime-t)<.001 && video.readyState>=2 && !video.seeking)return Promise.resolve()
+  return new Promise((resolve,reject)=>{
+    let timeout
+    const done=()=>{
+      clearTimeout(timeout)
+      video.removeEventListener('seeked',ok)
+      signal?.removeEventListener('abort',abort)
+    }
+    const ok=()=>{done();resolve()}
+    const abort=()=>{done();reject(new Error('视频定位中断，请改用 H.264 MP4。'))}
+    timeout=setTimeout(abort,12000)
+    video.addEventListener('seeked',ok,{once:true})
+    signal?.addEventListener('abort',abort,{once:true})
+    video.currentTime=t
+  })
+}
+async function scan(video,opts,signal,onFrame){
+  try{detector??=await init()}catch{
+    throw Error('浏览器未能加载 MediaPipe。请检查 jsDelivr 和 Google 模型地址能否访问，或使用仓库的本机版。')
+  }
+  const [a,b,c,d]=opts.rect
+  const W=video.videoWidth,H=video.videoHeight
+  const ratio=opts.tiles ? .54:1
+  const w=W*(c-a)*ratio,h=H*(d-b)
+  const canvas=document.createElement('canvas')
+  const scale=Math.min(1,800/Math.max(w,h))
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+  const ctx=canvas.getContext('2d')
+  for(let k=0;k<opts.duration*8;k++){
+    signal.throwIfAborted()
+    const t=opts.start+k/8
+    await seek(video,t,signal)
+    const people=[]
+    for(const offset of (opts.tiles?[0,.23,.46]:[0])){
+      ctx.drawImage(video,(a+offset*(c-a))*W,b*H,w,h,0,0,canvas.width,canvas.height)
+      const result=detector.detect(canvas)
+      for(const p of result.landmarks)people.push([0,11,12,13,14,15,16,23,24,25,26,27,28].map(i=>[offset+p[i].x*ratio,p[i].y,p[i].visibility??0]))
+    }
+    onFrame({t,people})
+  }
+}
+
+return {seek,scan}
+})();
+modules.score = (()=>{
+// Normalized 2D landmarks: nose, left/right shoulder, elbow, wrist, hip, knee, ankle.
+// All distances use crop-height units. These rules are exploratory, not fitted probabilities.
+const RULES = '0.3.0'
+const mean = xs => xs.reduce((a,b)=>a+b,0)/xs.length
+const clamp = x => Math.max(0,Math.min(1,x))
+const norm = (x,a,b) => clamp((x-a)/(b-a))
+const med = xs => [...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)]
+const dist = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1])
+const mid = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2]
+function angle(a,b,c){
+  const ab=dist(a,b),bc=dist(b,c)
+  if(ab*bc<.00001)return 0
+  return Math.acos(Math.min(1,Math.max(-1,(ab*ab+bc*bc-dist(a,c)**2)/(2*ab*bc))))*180/Math.PI
+}
+function candidate(raw,aspect,side,hand,t){
+  const p=raw.map(([x,y,v])=>[x*aspect,y,v])
+  const sh=mid(p[1],p[2]),hip=mid(p[7],p[8]),foot=mid(p[11],p[12])
+  const h=dist(sh,hip),width=dist(p[1],p[2]),scale=Math.max(h,width*1.15)
+  const torso=mean([1,2,7,8].map(k=>p[k][2]))
+  const feet=mean([11,12].map(k=>p[k][2]))
+  const far=side==='far'
+  if(torso<.73 || feet<.40 || h<.07 || h>(far ? .24:.42) || sh[1]<.02 ||
+     foot[1]<.40 || foot[1]>1.045 || foot[1]-hip[1]<h*.52 || hip[1]<sh[1] ||
+     hip[0]<0 || hip[0]>aspect || scale>h*2.3)return null
+  const j=hand==='left'?1:2
+  const wrist=p[j+4],arm=mid(p[j],p[j+2])
+  const reliable=Math.min(p[j][2],p[j+2][2],wrist[2])>.38 &&
+      dist(wrist,p[j])<2.25*scale && wrist[1]>-.04 && wrist[1]<1.04
+  const span=Math.abs(p[11][0]-p[12][0])/scale
+  const bend=180-mean([angle(p[7],p[9],p[11]),angle(p[8],p[10],p[12])])
+  const tilt=Math.abs(sh[0]-hip[0])/h
+  const quality=.36*torso+.33*feet+.16*(1-clamp(Math.abs(h-(far ? .155:.215))/.14))
+                 +.15*(1-clamp(Math.abs(foot[1]-.80)/.42))
+  return {t,raw,hip,h,scale,sh,wrist,arm,reliable,span,bend,tilt,quality,
+          relative:[wrist[0]-sh[0],wrist[1]-sh[1]],
+          reach:(sh[1]-wrist[1])/scale, elbow:angle(p[j],p[j+2],wrist)}
+}
+// The court divider is the floor under the net, NOT the visible top tape.
+// Skip rather than fill a gap with the opponent.
+function inHalf(raw,{side,net,rect}){
+  if(!net||!rect)return true // legacy records without a court reference
+  const [l,t,r,b]=rect
+  if(!['near','far'].includes(side))return false
+  const feet=[raw[11],raw[12]].filter(p=>p[2]>=.50)
+  if(!feet.length)return false
+  return feet.every(([u,v])=>{
+    if(u<0||u>1||v<=0||v>1)return false
+    const x=l+(r-l)*u,y=t+(b-t)*v
+    const line=net[0]*(1-x)+net[1]*x
+    return side==='far'?y<line-.013:y>line+.013
+  })
+}
+// A mirror exchanges anatomical labels. Keep pixel positions and court coordinates intact.
+const mirrorOrder=[0,2,1,4,3,6,5,8,7,10,9,12,11]
+function anatomical(points,mirrored){
+  return mirrored?mirrorOrder.map(i=>points[i]):points
+}
+function track(rows,config){
+  const {aspect,side,hand}=config
+  let prev=null,ambiguous=0,wrongSide=0
+  const frames=[]
+  for(const {t,people} of rows){
+    const eligible=people.filter(p=>inHalf(p,config))
+    if(people.length&&!eligible.length)wrongSide++
+    const list=eligible.map(p=>candidate(anatomical(p,config.mirrored),aspect,side,hand,t)).filter(Boolean)
+    const recent=prev && t-prev.t<.48
+    for(const f of list){
+      f.fit=f.quality
+      if(recent){
+        const gap=dist(f.hip,prev.hip)/prev.scale
+        if(gap>1.05+3.0*(t-prev.t) || f.h/prev.h>1.85 || f.h/prev.h<.54)f.fit=-1
+        else f.fit-=.16*gap+.2*Math.abs(Math.log(f.scale/prev.scale))
+      }
+    }
+    list.sort((a,b)=>b.fit-a.fit)
+    const f=list[0]
+    if(!f || f.fit<.44)continue
+    // Duplicate detections from overlapping tiles are fine, multiple distinct players are not.
+    if(list.some(g=>g.quality>.70 && dist(g.hip,f.hip)>f.scale*.85 && g.fit>f.fit-.20)){
+      ambiguous++; continue
+    }
+    frames.push(f);prev=f
+  }
+  return {frames,ambiguous,wrongSide}
+}
+const percent = x=>Math.round(100*x)
+function metric(name,values,explanation,advice){
+  return {name,n:values.length,value:values.length?percent(mean(values)):null,explanation,advice}
+}
+// A track is immutable for one review. Changing a hand, net or side creates a new track.
+const motionByTrack=new WeakMap()
+function extract(F){
+  if(motionByTrack.has(F))return motionByTrack.get(F)
+  let events=[]
+  const center=med(F.map(f=>f.hip[0]))
+  // A wrist-speed peak with a visible arm and a coherent movement in the adjacent sample.
+  for(let i=1;i<F.length-1;i++){
+    const a=F[i-1],b=F[i],c=F[i+1]
+    if(!a.reliable||!b.reliable||!c.reliable||b.t-a.t>.20||c.t-b.t>.20)continue
+    const h=med([a.scale,b.scale,c.scale])
+    const jump=dist(a.relative,b.relative)/h, next=dist(c.relative,b.relative)/h
+    const speed=jump/(b.t-a.t)
+    if(speed<4.2 || jump>2.8 || next<.14 || dist(a.hip,b.hip)>h*.74 ||
+       b.tilt>.78 || Math.max(a.reach,b.reach,c.reach)<-.36 || dist(a.arm,c.arm)<.075*h)continue
+    const peak=[a,b,c].sort((u,v)=>v.reach-u.reach)[0]
+    const event={i,t:b.t,speed,peak}
+    if(events.length && b.t-events.at(-1).t<.66){
+      if(speed>events.at(-1).speed && b.t-events.at(-1).t<.32)events[events.length-1]=event
+    }else events.push(event)
+  }
+  const features={center,allEvents:events}
+  motionByTrack.set(F,features)
+  return features
+}
+function assess(rows,config,tracked=track(rows,config)){
+  const {frames:F,ambiguous,wrongSide}=tracked, N=rows.length
+  const cover=F.length/Math.max(1,N)
+  const dur=N?rows.at(-1).t-rows[0].t:0
+  const {center,allEvents}=extract(F)
+  const excluded=new Set(config.excluded)
+  const events=allEvents.filter(e=>!excluded.has(e.t))
+  const high=[],back=[],base=[],guard=[]
+  for(const e of events){
+    const b=F[e.i],r=e.peak
+    const after=[]
+    for(let k=e.i+1;k<F.length && F[k].t-b.t<1.28;k++){
+      if(F[k].t-F[k-1].t>.28)break
+      if(F[k].t-b.t>=.35)after.push(F[k])
+    }
+    // Overhead sample. High contact point and elbow extension are 2D proxies.
+    if(r.reach>.38)high.push(.55*norm(r.elbow,95,166)+.45*norm(r.reach,.42,1.38))
+    if(after.length>=3){
+      const prepared=after.filter(f=>f.t-b.t<=.98)
+      if(prepared.length>=2){
+        base.push(mean(prepared.map(f=>.50*norm(f.span,.42,1.25)+.5*norm(f.bend,4,30))))
+        const arm=prepared.filter(f=>f.reliable)
+        if(arm.length>=2)guard.push(mean(arm.map(f=>.65*norm(f.reach,-1.08,-.12)+.35*(1-norm(f.tilt,.15,.68)))))
+      }
+      const offset=Math.abs(b.hip[0]-center)/b.scale
+      if(offset>.52){
+        const late=after.slice(-3).map(f=>Math.abs(f.hip[0]-center)/b.scale)
+        back.push(norm((offset-med(late))/offset,-.04,.73))
+      }
+    }
+  }
+  const metrics=[
+    metric('高位伸展',high,'高位挥拍时的抬腕高度和肘部伸展。','回看高位球，观察是否在身体前上方充分伸展。'),
+    metric('准备姿态',base,'挥拍后两脚间距与膝部弯曲的组合。','回看出拍后的站距和屈膝，观察下一步能否向两侧启动。'),
+    metric('持拍复位',guard,'挥拍后持拍手相对肩部的高度和躯干侧倾。','观察出拍后是否及时收拍，减少长时间垂臂。'),
+    metric('横向回位',back,'偏离常用站位后，横向距离缩小的程度。','回看边线救球后的第一步，注意下一拍的站位选择。')
+  ]
+  const usable=metrics.filter(m=>m.n>=3)
+  const windows=new Set(events.map(e=>Math.floor((e.t-rows[0].t)/5))).size
+  const issues=[]
+  if(dur<11.8)issues.push('片段过短，请选至少 12 秒，建议包含多个完整回合。')
+  if(cover<.22||F.length<65)issues.push('全身跟踪不足，请调小选区并保留头、脚及移动空间。')
+  if(ambiguous>Math.max(8,N*.12))issues.push('多人重叠较多，请把选区缩到一名球员。')
+  if(events.length<6||windows<3)issues.push('连续挥拍样本太少，请确认持拍手或换一段多拍对抗。')
+  if(usable.length<3)issues.push('可观察的技术维度不足，请保留挥拍后约一秒的移动。')
+  const highlights=allEvents.map(e=>({t:e.peak.t,id:e.t,points:e.peak.raw,label:e.peak.reach>.38?'高位挥拍候选':'挥拍候选'}))
+  if(!highlights.length && F.length)for(const frac of [.2,.5,.8]){
+    const f=F[Math.floor(frac*F.length)]
+    highlights.push({t:f.t,points:f.raw,label:'跟踪抽样'})
+  }
+  const result={version:RULES,level:null,range:null,issues,metrics,highlights:highlights.sort((a,b)=>a.t-b.t),
+    frames:N,valid:F.length,coverage:percent(cover),ambiguous,wrongSide,events:events.length,windows,
+    duration:Math.round(dur),quality:'不足',config}
+  if(issues.length)return result
+  // Deliberately broad bands. Benchmarks must be replaced with coach-labelled data.
+  const weights=[.30,.25,.25,.20]
+  let sum=0,total=0
+  metrics.forEach((m,i)=>{if(m.n>=3){sum+=weights[i]*m.value; total+=weights[i]}})
+  const score=sum/total
+  let level=1+[26,40,55,69,82].filter(v=>score>=v).length
+  const limited=cover<.50||events.length<14||windows<5||usable.length<4
+  if(limited)level=Math.min(level,4)
+  else if(high.length<8 || back.length<6 || events.length<25)level=Math.min(level,5)
+  const lo=Math.max(1,level-1),hi=Math.min(6,level+1)
+  Object.assign(result,{level,range:[lo,hi],score:Math.round(score*10)/10,quality:limited?'有限':'较多'})
+  return result
+}
+
+return {RULES,inHalf,anatomical,track,assess}
+})();
+modules.review = (()=>{
+// Only the last two complete scans of this File are held in memory.
+// A crop can be rescored for either hand, or a different floor line, without inference.
+class ScanCache {
+  #entries=[]
+  clear(){this.#entries=[]}
+  read(file,cfg){
+    const start=cfg.start,end=start+cfg.duration
+    const entry=this.#entries.find(x=>x.file===file&&x.key===scanKey(cfg)&&
+      start>=x.start&&end<=x.end+1e-6)
+    if(!entry)return null
+    if(entry.start===start&&entry.end===end)return entry.rows
+    return entry.rows.filter(f=>f.t>=start&&f.t<end)
+  }
+  save(file,cfg,rows){
+    if(!rows.length)return
+    this.#entries.unshift({file,key:scanKey(cfg),start:cfg.start,end:cfg.start+cfg.duration,rows})
+    this.#entries.length=Math.min(2,this.#entries.length)
+  }
+}
+const scanKey=c=>JSON.stringify([c.rect,c.tiles,c.aspect])
+const reviewKey=c=>JSON.stringify([scanKey(c),c.net,c.side,c.hand,c.mirrored,c.start,c.duration])
+const kinds=['未分类','杀球','吊球','高远球','平抽','挑球','网前球','发球','其他']
+
+// Convert two post bases into the floor-line heights at the left/right image edges.
+function netThrough(p,q){
+  const [[x,y],[u,v]]=[p,q].sort((a,b)=>a[0]-b[0])
+  if(![x,y,u,v].every(n=>Number.isFinite(n)&&n>=0&&n<=1)||u-x<.12)
+    throw Error('请点相隔较远的两根网柱底部。')
+  const slope=(v-y)/(u-x)
+  if(Math.abs(slope)>.4)throw Error('两点高差过大，请确认点击的是同一球网两端的地面。')
+  return [y-slope*x,y+slope*(1-x)]
+}
+function breakdown(rows,tracking,cfg,highlights){
+  const {start,duration}=cfg
+  const excluded=new Set(cfg.excluded)
+  const count=Math.max(1,Math.min(48,Math.ceil(duration/3)))
+  const bins=Array.from({length:count},(_,i)=>({t:start+i*duration/count,total:0,valid:0,shots:[]}))
+  const at=t=>bins[Math.min(count-1,Math.max(0,Math.floor((t-start)/duration*count)))]
+  for(const r of rows)at(r.t).total++
+  const horizontal=[0,0,0]
+  for(const f of tracking.frames){
+    at(f.t).valid++
+    const x=f.hip[0]/cfg.aspect
+    horizontal[Math.min(2,Math.max(0,Math.floor(x*3)))]++
+  }
+  const kept=highlights.filter(s=>s.id!=null&&!excluded.has(s.id))
+  const counts={}
+  const latency=[]
+  let high=0,complete=0
+  for(const s of kept){
+    const m=s.analysis
+    at(s.t).shots.push(s)
+    if(m?.pattern==='高位挥拍')high++
+    if(m?.pre&&m.post)complete++
+    if(Number.isFinite(m?.ready))latency.push(m.ready)
+    const type=s.kind||kinds[0]
+    counts[type]=(counts[type]||0)+1
+  }
+  latency.sort((a,b)=>a-b)
+  const n=latency.length
+  const ready=n?Number(((latency[Math.floor(n/2)]+latency[Math.floor((n-1)/2)])/2).toFixed(2)):null
+  const noPose=rows.reduce((n,f)=>n+Number(!f.people.length),0)
+  const rejected=rows.length-noPose-tracking.wrongSide-tracking.ambiguous-tracking.frames.length
+  return {bins,horizontal,high,complete,counts,ready,readySamples:n,noPose,rejected}
+}
+
+function sheet(report,measurements){
+  const c=report.config
+  const header=['时间(秒)','半场','本人持拍手','镜像校正','计入估级','手标球路','动作候选','持拍肘角(度)','画面躯干偏斜(度)','站距/躯干','再次准备(秒)','终点时间(秒)','区间均速(km/h)','估计下界','估计上界']
+  const identity=[c.side==='far'?'远场':'近场',c.hand==='right'?'右手':'左手',c.mirrored?'是':'否']
+  const rows=report.highlights.filter(h=>h.id!=null).map(h=>{
+    const m=h.analysis
+    return [h.t,...identity,c.excluded.includes(h.id)?'否':'是',h.kind||kinds[0],m?.pattern,
+      m?.strike?.elbow,m?.strike?.lean,m?.strike?.stance,m?.ready,'','','','']
+  })
+  for(const m of measurements)if(m.side===c.side)rows.push([m.a.t,...identity,'测速记录',m.type,'','','','','',m.b.t,m.result.kmh,...m.result.range])
+  rows.sort((a,b)=>a[0]-b[0])
+  return '\uFEFF'+[header,...rows].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+}
+
+return {ScanCache,reviewKey,kinds,netThrough,breakdown,sheet}
+})();
+modules.lab = (()=>{
+const {flight,projection,clock,COURT} = modules.analysis
+
+const el=id=>document.getElementById(id)
+const half=s=>s==='near'?'近场':'远场'
+const color={a:'#d2ff64',b:'#ffab64'}
+const bones=[[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[9,11],[8,10],[10,12]]
+const num=id=>el(id).valueAsNumber
+const label=(v,unit='')=>v==null?'—':v+unit
+const sec=t=>clock(t).slice(0,-2)
+const validHz=h=>Number.isFinite(h)&&h>=1&&h<=480
+const pointNames=['远端底线左交点','远端底线右交点','近端右交点','近端左交点']
+
+function createLab(close){
+  const v=el('lens'),canvas=el('overlay'),g=canvas.getContext('2d'),map=el('map')
+  let data,current,mode,active='a',a={},b={},corners=[],project,marking=false,loaded=false
+  let target=0,answer,viewTime=0,repeatEnd=null
+  const error=s=>el('labErr').textContent=s
+  const fps=()=>num('hz')
+  function setTime(t){
+    target=Math.max(0,t);repeatEnd=null;v.pause()
+    if(loaded)v.currentTime=Math.min(target,Math.max(0,v.duration-.001))
+    else update()
+  }
+  function stamp(){
+    const t=loaded?v.currentTime:target
+    return validHz(fps())?Math.floor(t*fps()+1e-5)/fps():t
+  }
+  function step(n){
+    if(!validHz(fps()))return error('请先填写原视频的帧率。')
+    error('');setTime((Math.floor(v.currentTime*fps()+1e-5)+n+.25)/fps())
+  }
+  function update(){
+    viewTime=loaded?v.currentTime:target
+    el('watch').textContent=clock(viewTime)
+    el('scrub').value=viewTime
+    if(repeatEnd!=null&&viewTime>=repeatEnd){v.pause();repeatEnd=null}
+    paint()
+  }
+  function paint(){
+    if(!loaded||!data)return
+    const W=canvas.width,H=canvas.height
+    g.clearRect(0,0,W,H)
+    const radius=Math.max(W/110,6)
+    function spot(x,y,name,c){
+      g.fillStyle=c;g.beginPath();g.arc(x*W,y*H,radius,0,Math.PI*2);g.fill()
+      g.fillStyle='#103c33';g.font='bold '+radius*1.4+'px sans-serif';g.textAlign='center'
+      g.fillText(name,x*W,y*H+radius*.48)
+    }
+    if(mode==='speed'){
+      if(corners.length){
+        g.strokeStyle='#cbff76';g.lineWidth=2;g.beginPath()
+        corners.forEach(([x,y])=>g.lineTo(x*W,y*H))
+        if(corners.length===4)g.closePath()
+        g.stroke()
+        corners.forEach(([x,y],i)=>spot(x,y,i+1,'#cbff76'))
+      }
+      for(const [k,p] of [['a',a],['b',b]])if(p.pixel)spot(...p.pixel,k.toUpperCase(),color[k])
+    }else{
+      const [l,t,r,bottom]=data.rect
+      const ny=data.net[0]*H
+      g.strokeStyle='#ffb770';g.lineWidth=2;g.setLineDash([14,10])
+      g.beginPath();g.moveTo(0,ny);g.lineTo(W,data.net[1]*H);g.stroke();g.setLineDash([])
+      const sample=['strike','pre','post'].map(k=>current?.analysis?.[k]).find(f=>f&&Math.abs(f.t-viewTime)<.045)
+      if(!sample)return
+      const xy=i=>[(l+sample.points[i][0]*(r-l))*W,(t+sample.points[i][1]*(bottom-t))*H]
+      for(const [u,w] of bones){
+        if(Math.min(sample.points[u][2],sample.points[w][2])<.45)continue
+        g.lineWidth=Math.max(2,W/560);g.strokeStyle='#c8ff6b'
+        g.beginPath();g.moveTo(...xy(u));g.lineTo(...xy(w));g.stroke()
+      }
+      const wrist=data.hand==='right'?6:5
+      if(sample.points[wrist][2]>.43){
+        g.fillStyle='#ff893d';g.strokeStyle='#fff';g.lineWidth=1.5
+        g.beginPath();g.arc(...xy(wrist),radius*.75,0,Math.PI*2);g.fill();g.stroke()
+      }
+    }
+  }
+  function videoStatus(){
+    el('movie').hidden=el('deck').hidden=!loaded
+    el('loop').disabled=!loaded
+    el('markA').disabled=el('markB').disabled=!loaded
+    el('calibrate').disabled=!loaded
+  }
+  v.onloadedmetadata=()=>{
+    if(!data)return
+    if(!Number.isFinite(v.duration)||!v.videoWidth)return error('无法读取视频。')
+    if(data.duration&&Math.abs(v.duration-data.duration)>1){
+      loaded=false;videoStatus();error('片长与报告不一致，请重新选择同一段原片。');return
+    }
+    loaded=true;videoStatus();error('');data.connected?.()
+    canvas.width=v.videoWidth;canvas.height=v.videoHeight
+    el('movie').style.maxWidth=(480*v.videoWidth/v.videoHeight)+'px'
+    el('scrub').max=v.duration;v.playbackRate=numRate()
+    setTime(target);update()
+  }
+  v.onerror=()=>{loaded=false;videoStatus();error('视频未加载，请选择浏览器可读的原片。')}
+  function numRate(){return Number(el('rate').value)}
+  el('rate').onchange=()=>v.playbackRate=numRate()
+  el('prevFrame').onclick=()=>step(-1)
+  el('nextFrame').onclick=()=>step(1)
+  el('scrub').oninput=e=>setTime(+e.target.value)
+  v.ontimeupdate=v.onseeked=update
+  v.onplay=()=>el('toggle').textContent='暂停'
+  v.onpause=()=>{el('toggle').textContent='播放';update()}
+  el('toggle').onclick=()=>{repeatEnd=null;if(v.paused)v.play().catch(()=>error('请先载入视频。'));else v.pause()}
+  el('loop').onclick=()=>{
+    if(!current||!loaded)return
+    setTime(current.t-1.1);repeatEnd=current.t+1.25
+    v.play().catch(()=>error('无法播放，请检查视频格式。'))
+  }
+  el('leaveLab').onclick=()=>{v.pause();close()}
+  el('hz').onchange=()=>{a.t=undefined;b.t=undefined;error('帧率已变更，请重新标记两个时刻。');calculate()}
+  el('techTab').onclick=()=>tab('tech')
+  el('speedTab').onclick=()=>tab('speed')
+  el('measureShot').onclick=()=>{tab('speed');if(current)setTime(current.t)}
+  function tab(name){
+    mode=name
+    if(name==='tech'&&current&&data.preview)data.preview(current.analysis.strike)
+    for(const k of ['tech','speed']){
+      el(k+'Tab').classList.toggle('on',k===name)
+      el(k+'View').hidden=k!==name
+    }
+    el('focusHint').textContent=name==='tech'?'橙线为网下地面参考。橙点为持拍腕。点三个阶段查看姿态。':'测出拍到接球或落地的平均时速。固定机位可标定场线，短片也能测。'
+    error('');paint()
+  }
+  function select(shot){
+    current=shot;setTime(shot.t);comparisons();data.preview?.(shot.analysis.strike)
+    const m=shot.analysis
+    el('pattern').textContent=half(data.side)+' · '+(shot.id==null?'跟踪抽样':m.pattern)+' · '+sec(shot.t)
+    el('phases').replaceChildren()
+    for(const [name,key] of [['动作前','pre'],['候选帧','strike'],['动作后','post']]){
+      const f=m[key],btn=document.createElement('button')
+      btn.disabled=!f
+      btn.innerHTML='<b>'+name+'</b><span>'+(f?sec(f.t):'未跟到')+'</span><small>肘角 '+label(f?.elbow,'°')+'</small>'
+      if(f)btn.onclick=()=>{setTime(f.t);data.preview?.(f);for(const n of el('phases').children)n.classList.toggle('chosen',n===btn)}
+      if(key==='strike')btn.className='chosen'
+      el('phases').append(btn)
+    }
+    const stats=[['持拍肘角',label(m.strike.elbow,'°')],['躯干偏斜',label(m.strike.lean,'°')],
+      ['腕高 / 躯干',label(m.strike.wrist)],['站距 / 躯干',label(m.strike.stance)],
+      ['手腕相对速度',label(m.wristRate,' 倍躯干/秒')],['再次准备',label(m.ready,' 秒')]]
+    el('indicators').innerHTML=stats.map(([name,value])=>'<div><small>'+name+'</small><b>'+value+'</b></div>').join('')
+    el('observations').innerHTML=m.tips.map(p=>'<p>'+p+'</p>').join('')
+    for(const btn of el('jumpers').children)btn.classList.toggle('on',Number(btn.dataset.time)===shot.t)
+    paint()
+  }
+  function moveShot(direction){
+    const index=data.shots.indexOf(current)
+    const next=data.shots[index+direction]
+    if(!next)return
+    select(next)
+    if(mode==='speed')error('已换拍。如需重新测速，请清空本拍并重新标记。')
+  }
+  el('earlier').onclick=()=>moveShot(-1)
+  el('later').onclick=()=>moveShot(1)
+  document.addEventListener('keydown',e=>{
+    if(!data||el('lab').hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
+      /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
+    if(e.code==='Space'&&loaded&&e.target.tagName!=='BUTTON')el('toggle').click()
+    else if(e.key==='ArrowLeft'&&loaded)step(-1)
+    else if(e.key==='ArrowRight'&&loaded)step(1)
+    else if(e.code==='KeyJ')moveShot(-1)
+    else if(e.code==='KeyK')moveShot(1)
+    else return
+    e.preventDefault()
+  })
+  function comparisons(){
+    const index=data.shots.indexOf(current)
+    el('earlier').disabled=index<=0
+    el('later').disabled=index>=data.shots.length-1
+    const menu=el('compare'),prev=menu.value
+    menu.replaceChildren(new Option('选择候选动作…',''))
+    data.shots.forEach((s,i)=>{
+      if(i!==index&&s.id!=null&&!data.excluded.includes(s.id))
+        menu.add(new Option(sec(s.t)+' · '+s.analysis.pattern+(s.kind?' · '+s.kind:''),String(i)))
+    })
+    el('compareBlock').hidden=menu.options.length<2||current.id==null
+    menu.value=prev
+    if(menu.selectedIndex<0)menu.selectedIndex=0
+    menu.onchange=()=>{
+      const other=menu.value===''?null:data.shots[Number(menu.value)]
+      const panel=el('comparison')
+      panel.replaceChildren()
+      if(!other)return
+      const a=current.analysis,b=other.analysis
+      const rows=[['候选时刻',sec(current.t),sec(other.t)],['持拍肘角',label(a.strike.elbow,'°'),label(b.strike.elbow,'°')],
+        ['躯干偏斜',label(a.strike.lean,'°'),label(b.strike.lean,'°')],['站距 / 躯干',label(a.strike.stance),label(b.strike.stance)],
+        ['再次准备',label(a.ready,' s'),label(b.ready,' s')]]
+      panel.innerHTML='<table><thead><tr><th>观察项</th><th>本拍</th><th>对照拍</th></tr></thead><tbody>'+
+        rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+    }
+    menu.onchange()
+  }
+  function list(){
+    el('jumpers').replaceChildren()
+    for(const shot of data.shots){
+      const btn=document.createElement('button')
+      btn.textContent=(shot.kind?shot.kind+' ':'')+(shot.analysis.pattern==='高位挥拍'?'↑ ':'')+sec(shot.t)
+      btn.classList.toggle('out',data.excluded.includes(shot.id))
+      btn.dataset.time=shot.t
+      btn.onclick=()=>{select(shot);if(mode==='speed')error('已跳转到候选时间。请按实际触球帧标记 A 和 B。')}
+      el('jumpers').append(btn)
+    }
+  }
+  function put(pos,pixel){
+    const far=pos.y<COURT.net
+    if(Math.abs(pos.y-COURT.net)<.025||far!==((data.side==='far')===(active==='a'))){
+      error('位置与目标不符。A 放在'+half(data.side)+'，B 放在另一侧。');return
+    }
+    Object.assign(active==='a'?a:b,pos,{pixel})
+    active=active==='a'?'b':'a';error('');calculate()
+  }
+  map.onclick=e=>{
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse())
+    if(p.x<0||p.y<0||p.x>259||p.y>670)return error('请点深绿色单打场内。')
+    put({x:Math.round(p.x*2)/100,y:Math.round(p.y*2)/100})
+  }
+  function resetCal(){
+    corners=[];project=null;marking=false
+    if(a.pixel){delete a.x;delete a.y;delete a.pixel}
+    if(b.pixel){delete b.x;delete b.y;delete b.pixel}
+    el('calStep').textContent='';el('videoNote').textContent=metadataNote()
+    calculate()
+  }
+  function instruction(){
+    const msg='依次点单打边线交点　'+(corners.length+1)+'/4 · '+pointNames[corners.length]
+    el('calStep').textContent=el('videoNote').textContent=msg
+  }
+  el('layout').onchange=el('unmap').onclick=resetCal
+  el('calibrate').onclick=()=>{v.pause();resetCal();marking=true;instruction()}
+  canvas.onclick=e=>{
+    if(mode!=='speed')return
+    const rect=canvas.getBoundingClientRect()
+    const p=[(e.clientX-rect.x)/rect.width,(e.clientY-rect.y)/rect.height]
+    if(marking){
+      corners.push(p);paint()
+      if(corners.length<4){instruction();return}
+      try{project=projection(corners,el('layout').value==='full')}
+      catch(err){resetCal();return error(err.message)}
+      marking=false;error('')
+      el('calStep').textContent=el('videoNote').textContent='已标定。在视频内点触球点正下方的地面，或直接用小球场。'
+    }else if(project){
+      try{put(project(p),p)}catch(err){error(err.message)}
+    }else error('请点右侧小球场。若要点原片，请先展开“在视频上标定场线”。')
+  }
+  function mark(k){
+    v.pause()
+    if(!validHz(fps()))return error('请先输入原视频帧率。')
+    const p=k==='a'?a:b
+    if(p.t!=null&&Math.abs(p.t-stamp())>.5){delete p.pixel;delete p.x;delete p.y}
+    p.t=stamp();active=k;error('');calculate()
+  }
+  el('markA').onclick=()=>mark('a')
+  el('markB').onclick=()=>mark('b')
+  el('changePoint').onclick=()=>{active=active==='a'?'b':'a';calculate()}
+  for(const k of ['heightA','heightB','margin','kind'])el(k).oninput=calculate
+  function calculate(){
+    let svg=''
+    if(a.x!=null&&b.x!=null)svg='<path stroke="#fffa" stroke-width="4" stroke-dasharray="10 7" d="M'+a.x*50+' '+a.y*50+'L'+b.x*50+' '+b.y*50+'"/>'
+    for(const [k,p] of [['A',a],['B',b]]){
+      p.z=num('height'+k)
+      el('row'+k).classList.toggle('active',active===k.toLowerCase())
+      el('val'+k).textContent=(p.t!=null?clock(p.t):'未标时间')+' · '+(p.x!=null?'已定位':'待定位')
+      if(p.x!=null)svg+='<g transform="translate('+p.x*50+' '+p.y*50+')"><circle r="19" fill="'+color[k.toLowerCase()]+'"/><text y="9" text-anchor="middle" font-weight="bold" font-size="26" fill="#13352c">'+k+'</text></g>'
+    }
+    el('markers').innerHTML=svg
+    el('placement').textContent=active==='a'?'当前标 A · '+half(data.side)+'球员出拍位置':'当前标 B · 对面接球或落地位置'
+    answer=null;el('saveShot').disabled=true;paint()
+    let missing=[]
+    if(a.t==null||b.t==null)missing.push('两个触球时刻')
+    if(a.x==null||b.x==null)missing.push('两处地面投影')
+    if(missing.length){el('answer').textContent='请补全'+missing.join('和')+'。';return}
+    try{
+      const result=flight({a,b,hz:fps(),margin:num('margin')})
+      const detail=result.distance+' m　/　'+result.seconds+' s　·　'+result.intervals+' 个帧间隔'
+      el('answer').innerHTML='<b>约 '+result.kmh+' km/h</b><span>误差示意 '+result.range.join('–')+' km/h</span><small>'+detail+'</small>'
+      answer={type:el('kind').value,side:data.side,a:{...a},b:{...b},hz:fps(),margin:num('margin'),
+        corners:corners.slice(),layout:el('layout').value,result}
+      el('saveShot').disabled=false
+    }catch(err){el('answer').textContent=err.message}
+  }
+  function clear(){
+    a={};b={};active='a';el('kind').selectedIndex=0
+    el('heightA').value='2.6';el('heightB').value='0'
+    error('');calculate()
+  }
+  el('clear').onclick=clear
+  function records(){
+    el('records').hidden=!data.sessions.length;el('savedShots').replaceChildren()
+    for(const item of data.sessions){
+      const row=document.createElement('div'),btn=document.createElement('button'),del=document.createElement('button')
+      btn.textContent=half(item.side)+' · '+item.type+'　'+clock(item.a.t)+' → '+clock(item.b.t)+'　约 '+item.result.kmh+' km/h'
+      btn.onclick=()=>{
+        if(item.side!==data.side)return error('请先返回并选择'+half(item.side)+'球员。')
+        tab('speed');setTime(item.a.t);data.speedPreview?.(item)
+        a={...item.a};b={...item.b};active='a';corners=item.corners.slice()
+        marking=false;el('layout').value=item.layout
+        project=corners.length===4?projection(corners,item.layout==='full'):null
+        el('hz').value=item.hz;el('kind').value=item.type
+        el('heightA').value=a.z;el('heightB').value=b.z;el('margin').value=item.margin
+        calculate();el('lab').scrollIntoView()
+      }
+      del.textContent='移除';del.onclick=()=>{data.sessions.splice(data.sessions.indexOf(item),1);records()}
+      row.append(btn,del);el('savedShots').append(row)
+    }
+  }
+  el('saveShot').onclick=()=>{
+    if(!answer)return
+    const old=data.sessions.findIndex(m=>m.side===answer.side&&m.a.t===a.t)
+    if(old<0)data.sessions.push(answer);else data.sessions[old]=answer
+    records();error('本次均速已保存到下方记录。请在关闭页面前导出。')
+  }
+  el('labDownload').onclick=()=>{
+    const a=document.createElement('a')
+    a.download='rallygrade-shots.json'
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'0.3.0',side:data.side,hand:data.hand,mirrored:!!data.mirrored,
+      excluded:data.excluded,shots:data.shots,measurements:data.sessions},null,2)],{type:'application/json'}))
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+  }
+  function metadataNote(){
+    if(data.fpsInfo?.variable)return '检测到可变帧率。步进只作定位，请使用原速恒帧率文件核对。'
+    return data.fpsInfo?'已读取视频帧率。逐帧按钮按名义帧间隔步进。':'未读到帧率，请按原片信息填写。'
+  }
+  function attach(url){
+    loaded=false;videoStatus()
+    v.src=url;v.load()
+  }
+  function open(options){
+    v.pause();data=options;current=null;target=options.t;loaded=false
+    el('target').textContent=half(data.side)+'球员 · '+(data.hand==='left'?'左手':'右手')+'持拍'+(data.mirrored?' · 镜像校正':'')
+    el('hz').value=data.fpsInfo?.hz??''
+    el('margin').value='.75';el('layout').value='part'
+    el('shotNav').hidden=el('techTab').disabled=!data.shots.length
+    el('connect').hidden=!!data.url;videoStatus()
+    tab(data.mode);clear();resetCal();list();records()
+    if(data.shots.length)select(data.shots.find(s=>s.t===data.t)||data.shots[0])
+    setTime(options.t)
+    if(data.url)attach(data.url)
+    update()
+  }
+  function release(){
+    v.pause();loaded=false;data=null;current=null
+    v.removeAttribute('src');v.load()
+    el('savedShots').replaceChildren();el('phases').replaceChildren();el('compare').onchange=null
+  }
+  return {open,pause:()=>v.pause(),attach,release}
+}
+
+return {createLab}
+})();
+modules.app = (()=>{
+const {createLab} = modules.lab
+const {describe,frameRate} = modules.analysis
+const {assess,track} = modules.score
+const {seek,scan} = modules.browser
+const {ScanCache,reviewKey,kinds,netThrough,breakdown,sheet} = modules.review
+const cache=new ScanCache(),reviews=new Map()
+let tracking,study,motion,page=0,begin=0,netFit=null,posts=null
+const $=id=>document.getElementById(id)
+const local=document.documentElement.dataset.local==='1'
+const clip=$('clip'),box=$('box'),ctx=box.getContext('2d')
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+const radio=name=>document.querySelector('input[name="'+name+'"]:checked').value
+const choose=(name,value)=>document.querySelector('input[name="'+name+'"][value="'+value+'"]').checked=true
+const presets={near:[.08,.20,.92,.995],far:[.31,.33,.72,.664],custom:[.02,.04,.98,.98]}
+const labels={near:'近场',far:'远场',custom:'自选'}
+let fpsInfo=null,analysed=[],sessions=[]
+const players=new Map()
+function measurements(side,hand,mirrored){
+  const key=side+'-'+hand+'-'+mirrored
+  if(!players.has(key))players.set(key,[])
+  return players.get(key)
+}
+let url,file,rect=presets.far.slice(),drag=null,control,rows=[],cfg,report,renderId=0
+$('mode').textContent=local?'本机处理':'浏览器处理'
+$('methodPrivacy').textContent=local?'仅发送到本机 127.0.0.1。分析结束或取消后会清除临时副本，强制退出时可能残留。':'网页首次运行会联网加载 MediaPipe 和模型。视频仅在当前浏览器中处理。'
+$('help').onclick=()=>$('method').showModal()
+$('exit').hidden=!local
+$('exit').onclick=async()=>{
+  if(control&&!confirm('要取消分析并退出吗？'))return
+  control?.abort()
+  try{
+    const r=await fetch('/api/quit',{method:'POST'})
+    if(!r.ok)throw Error()
+    clip.pause();lab.pause()
+    document.body.innerHTML='<main class="wrap"><h1>羽阶已退出</h1><p>现在可以关闭这个页面。下次双击启动文件即可。</p></main>'
+  }catch{alert('服务未连接，请重新启动。')}
+}
+function message(s=''){$('message').textContent=s}
+function draw(){
+  if(!clip.videoWidth)return
+  box.width=clip.videoWidth;box.height=clip.videoHeight
+  const w=box.width,h=box.height,[x,y,r,b]=rect
+  ctx.fillStyle='rgba(3,23,18,.49)'
+  ctx.fillRect(0,0,w,h)
+  ctx.clearRect(x*w,y*h,(r-x)*w,(b-y)*h)
+  ctx.strokeStyle='#cbff66';ctx.lineWidth=Math.max(2,w/450)
+  ctx.strokeRect(x*w,y*h,(r-x)*w,(b-y)*h)
+  ctx.save()
+  const [y0,y1]=line(),ny=y0*h
+  ctx.strokeStyle='#ffa44f';ctx.lineWidth=Math.max(2,w/380)
+  ctx.setLineDash([w/46,w/90]);ctx.beginPath();ctx.moveTo(0,ny);ctx.lineTo(w,y1*h);ctx.stroke()
+  if(posts?.length){
+    ctx.fillStyle='#ffa44f'
+    ctx.beginPath();ctx.arc(posts[0][0]*w,posts[0][1]*h,w/100,0,Math.PI*2);ctx.fill()
+  }
+  const far=radio('side')==='far'
+  ctx.fillStyle='#112e27';const z=Math.max(12,w/42)
+  const badge=Math.max(z*1.6,Math.min(h-z*1.6,ny))
+  ctx.fillRect(0,far?badge-z*1.55:badge,z*4.9,z*1.55)
+  ctx.font='bold '+z+'px sans-serif';ctx.fillStyle='#ffce93'
+  ctx.fillText(far?'↑ 远场':'↓ 近场',z*.45,badge+(far?-.4:1.1)*z)
+  ctx.restore()
+  ctx.fillStyle=ctx.strokeStyle
+  const k=Math.max(7,w/100)
+  for(const a of [x,r])for(const z of [y,b])ctx.fillRect(a*w-k/2,z*h-k/2,k,k)
+}
+function point(e){
+  const b=box.getBoundingClientRect()
+  return [(e.clientX-b.x)/b.width,(e.clientY-b.y)/b.height].map(v=>Math.max(0,Math.min(1,v)))
+}
+box.onpointerdown=e=>{
+  if(control)return
+  clip.pause()
+  if(posts){
+    posts.push(point(e))
+    if(posts.length===1){$('postTip').textContent='再点另一根网柱底部。';draw();return}
+    try{
+      netFit=netThrough(...posts)
+      $('netValue').textContent='双点'
+      endPosts('已按两根网柱校准。拖动滑块可改回水平线。')
+    }catch(err){endPosts(err.message)}
+    return
+  }
+  box.setPointerCapture(e.pointerId);drag=point(e)
+}
+box.onpointermove=e=>{
+  if(!drag)return
+  const [x,y]=point(e),[a,b]=drag
+  if(Math.abs(x-a)<.08||Math.abs(y-b)<.1)return
+  rect=[Math.min(a,x),Math.min(b,y),Math.max(a,x),Math.max(b,y)]
+  draw()
+  $('tip').textContent='绿框内仍按橙线区分远近。换边请分段。'
+}
+box.onpointerup=box.onpointercancel=()=>drag=null
+function updateTarget(){
+  $('run').textContent='分析'+labels[radio('side')]+' · '+(radio('hand')==='right'?'右手':'左手')+($('mirror').checked?' · 镜像校正':'')+'　→'
+}
+document.querySelectorAll('[name=hand],#mirror').forEach(x=>x.onchange=updateTarget)
+updateTarget()
+function preset(){
+  const key=radio('side')
+  rect=presets[key].slice()
+  updateTarget()
+  $('tiles').checked=key==='far'
+  $('position').textContent={far:'远场会放大分区识别，分析耗时稍长。',near:'锁定靠近镜头的一侧，请避开相邻球场。',custom:'请在视频上拖框，只保留一名球员的移动区域。'}[key]
+  if(file)$('tip').textContent='橙线对准球网正下方的地面，拖动画面重画绿框。按场地一侧跟踪，换边请分段。'
+  draw()
+}
+document.querySelectorAll('[name=side]').forEach(el=>el.onclick=preset)
+function endPosts(hint){
+  posts=null
+  $('posts').textContent='点两根网柱校准'
+  $('postTip').textContent=hint
+  draw()
+}
+$('posts').onclick=()=>{
+  if(posts)return endPosts('已取消，本次沿用原网线。')
+  posts=[];clip.pause();drag=null
+  $('posts').textContent='取消校准'
+  $('postTip').textContent='先点画面中一根网柱接触地面的位置。'
+}
+$('floor').oninput=()=>{netFit=null;endPosts('橙线对准网柱底部，倾斜机位可点两端。');$('netValue').textContent=$('floor').value+'%';draw()}
+function line(){return netFit??[Number($('floor').value)/100,Number($('floor').value)/100]}
+function all(){
+  $('start').value=0
+  $('end').value=file&&isFinite(clip.duration)?Math.ceil(Math.min(1200,clip.duration)):''
+  if(clip.duration>1200)message('单次最多分析 20 分钟，修改起止秒数可分段处理。')
+}
+$('all').onclick=all
+$('reset').onclick=()=>{choose('side','far');choose('hand','right');$('mirror').checked=true;$('floor').value=66;$('floor').oninput();preset();message();all()}
+$('drop').onclick=$('change').onclick=()=>$('file').click()
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''}
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
+$('drop').ondragleave=()=>$('drop').classList.remove('over')
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');load(e.dataTransfer.files[0])}
+function load(f){
+  if(!f||control)return
+  if(!f.size||f.size>3*1024**3)return message('视频为空或大于 3 GB，请剪成小段。')
+  if(url)URL.revokeObjectURL(url)
+  cache.clear();reviews.clear();rows=[];motion=tracking=study=report=cfg=null
+  $('cacheTip').hidden=true
+  $('previews').replaceChildren();$('axis').replaceChildren();$('jumpers').replaceChildren()
+  lab.release()
+  file=f;url=URL.createObjectURL(f);players.clear();sessions=[];analysed=[];fpsInfo=null
+  $('direct').disabled=true;$('floor').value=66;$('floor').oninput()
+  frameRate(f).then(info=>{if(f===file){fpsInfo=info;if(info)$('filename').textContent+=' · '+info.hz+' fps'}})
+  message();$('run').disabled=true
+  clip.src=url
+  $('filename').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB'
+}
+clip.onloadedmetadata=()=>{
+  if(!isFinite(clip.duration)||!clip.videoHeight)return failed()
+  $('editor').hidden=false;$('change').hidden=false;$('drop').hidden=true
+  $('screen').style.maxWidth=Math.round(430*clip.videoWidth/clip.videoHeight)+'px'
+  $('seek').max=clip.duration
+  $('direct').disabled=false;$('run').disabled=false;all();preset()
+  clip.currentTime=Math.min(clip.duration*.14,30)
+}
+function failed(){
+  $('direct').disabled=true;$('run').disabled=true;$('editor').hidden=true;$('drop').hidden=false
+  message('浏览器无法预览这个文件。请换用 H.264 编码的 MP4 视频。')
+}
+clip.onerror=failed
+clip.ontimeupdate=()=>{
+  $('clock').textContent=fmt(clip.currentTime)+' / '+fmt(clip.duration)
+  $('seek').value=clip.currentTime
+}
+clip.onplay=()=>$('play').textContent='暂停'
+clip.onpause=()=>$('play').textContent='播放'
+$('play').onclick=()=>clip.paused?clip.play():clip.pause()
+$('seek').oninput=e=>{clip.pause();clip.currentTime=+e.target.value}
+function busy(flag){
+  for(const id of ['settings','change','reset','play','seek','floor','posts','direct'])$(id).disabled=flag
+  $('busy').hidden=!flag;$('run').hidden=flag
+}
+function onFrame(row){
+  rows.push(row)
+  if(rows.length%4===1){
+    const done=Math.min(99,Math.round((row.t-cfg.start)/cfg.duration*100))
+    const eta=(performance.now()-begin)/1000*(100-done)/Math.max(1,done)
+    $('progress').textContent='识别 '+done+'% · '+fmt(row.t)+(done>=5?' · 预计还需 '+fmt(eta):'')
+    document.querySelector('progress').value=done
+    if(local && rows.length%24===1 && !clip.seeking)clip.currentTime=row.t
+  }
+}
+async function upload(signal){
+  const query=new URLSearchParams({rect:cfg.rect.join(','),start:cfg.start,duration:cfg.duration,tiles:cfg.tiles?1:0})
+  const r=await fetch('/api/analyze?'+query,{method:'POST',body:file,signal})
+  if(!r.ok)throw Error((await r.text()).slice(0,130))
+  const reader=r.body.pipeThrough(new TextDecoderStream()).getReader()
+  let rest='',complete=false
+  while(true){
+    const {value,done}=await reader.read()
+    if(done)break
+    const lines=(rest+value).split('\n');rest=lines.pop()
+    for(const line of lines){
+      if(!line)continue
+      const msg=JSON.parse(line)
+      if(msg.error)throw Error(msg.error)
+      if(msg.done)complete=true
+      else if(msg.stage)$('progress').textContent='加载姿态模型…'
+      else onFrame(msg)
+    }
+  }
+  if(!complete)throw Error('与本机分析服务的连接中断，请重新启动。')
+}
+$('cancel').onclick=()=>control?.abort()
+$('run').onclick=async()=>{
+  if(!file||control)return
+  const start=Number($('start').value),end=Math.min(Number($('end').value||clip.duration),clip.duration)
+  if(!isFinite(end-start)||start<0||end-start<12||end-start>1200)return message('请选择 12 秒至 20 分钟的片段。')
+  const [x,y,r,b]=rect
+  const w=Math.round(clip.videoWidth*r)-Math.round(clip.videoWidth*x)
+  const h=Math.round(clip.videoHeight*b)-Math.round(clip.videoHeight*y)
+  if(Math.min(w,h)<40)return message('选区太小，请保留完整身体。')
+  const net=line()
+  if(posts)return message('请先点完两根网柱，或取消校准。')
+  const ends=[x,r].map(u=>net[0]*(1-u)+net[1]*u)
+  if(radio('side')==='far'?y>=Math.max(...ends)-.04:b<=Math.min(...ends)+.04)return message('绿框不在所选半场，请检查橙线和球员位置。')
+  cfg={net,side:radio('side'),hand:radio('hand'),mirrored:$('mirror').checked,rect:[...rect],aspect:w/h,start,duration:end-start,tiles:$('tiles').checked,excluded:[]}
+  const key=reviewKey(cfg)
+  if(!reviews.has(key))reviews.set(key,{excluded:[],tags:new Map()})
+  study=reviews.get(key)
+  cfg.excluded=[...study.excluded]
+  begin=performance.now()
+  control=new AbortController()
+  clip.pause();message();busy(true);rows=[]
+  $('progress').textContent=local?'正在读取本机视频…':'正在加载浏览器模型…'
+  document.querySelector('progress').value=0
+  const signal=control.signal
+  try{
+    const previous=cache.read(file,cfg)
+    if(previous)rows=previous
+    else if(local)await upload(signal)
+    else await scan(clip,cfg,signal,onFrame)
+    signal.throwIfAborted()
+    if(!rows.length)throw Error('视频没有可读取的画面，请改用标准 MP4。')
+    if(!previous)cache.save(file,cfg,rows)
+    $('cacheTip').hidden=false
+    tracking=track(rows,cfg)
+    analysed=tracking.frames
+    motion=new Map()
+    page=0;$('filter').value='all'
+    summary()
+    const elapsed=performance.now()-begin
+    $('performance').textContent=(previous?'已复用当前视频的姿态，无需再次识别':'本次已完成姿态识别')+'　·　报告生成 '+(elapsed<1000?Math.round(elapsed)+' ms':(elapsed/1000).toFixed(1)+' 秒')+'（不含预览图）'
+    $('setup').hidden=true;$('result').hidden=false;window.scrollTo(0,0)
+    previews(++renderId)
+  }catch(err){message(signal.aborted?'已取消。':err.message==='Failed to fetch'?'无法连接本机服务，请重新双击启动文件。':err.message)}
+  finally{busy(false);control=null}
+}
+function summary(){
+  sessions=measurements(cfg.side,cfg.hand,cfg.mirrored)
+  study.excluded=[...cfg.excluded]
+  report=assess(rows,cfg,tracking)
+  for(const h of report.highlights){
+    if(!motion.has(h.t))motion.set(h.t,describe(analysed,h.t))
+    h.analysis=motion.get(h.t)
+    h.kind=study.tags.get(h.id)||''
+  }
+  dashboard()
+  $('labSide').textContent=labels[cfg.side]+'球员 · 逐拍复盘'
+  $('techOpen').disabled=!report.highlights.length
+  showSaved()
+  const r=report
+  $('details').textContent=labels[cfg.side]+'球员 · '+(cfg.hand==='left'?'左':'右')+'手持拍 · '+(cfg.mirrored?'已校正镜像':'未镜像')+' · '+fmt(cfg.start)+' – '+fmt(cfg.start+cfg.duration)+' · 排除 '+cfg.excluded.length+' 个候选'
+  $('level').textContent=r.level?'约 '+r.level+' 级':'暂不估级'
+  $('range').textContent=r.level?'参考区间 '+r.range.join('–')+' 级　/　可用样本'+r.quality:'有效证据不足'
+  const sorted=r.metrics.filter(m=>m.n>=3).sort((a,b)=>b.value-a.value)
+  $('reason').textContent=r.level?'动作观察分 '+r.score+' / 100。'+(r.quality==='有限'?'样本有限，估计最高取 4 级。':'')+'\n'+
+    (sorted[0].value-sorted.at(-1).value>=8?sorted[0].name+'相对突出，建议复核'+sorted.at(-1).name+'。':'各项表现相近，建议再测几个回合。')+'\n等级来自未校准规则，仅供复盘。':r.issues.join('\n')
+  $('counts').innerHTML=[[r.coverage+'%','跟踪覆盖'],[r.events,'挥拍候选'],[r.valid,'有效帧']].map(([v,t])=>'<div><b>'+v+'</b><span>'+t+'</span></div>').join('')
+  $('metrics').innerHTML=r.metrics.map(m=>'<div class="metric"><div class="row"><strong>'+m.name+'</strong><span><small>'+m.n+' 个样本　</small>'+(m.n>=3?m.value:'样本少')+'</span></div><div class="track"><div style="width:'+(m.n>=3?m.value:0)+'%"></div></div><p>'+m.explanation+'</p></div>').join('')
+  $('advice').textContent='共抽取 '+r.frames+' 帧，有 '+r.wrongSide+' 帧检测到人但无符合半场条件的脚部位置，跳过 '+r.ambiguous+' 帧多人歧义画面。'+(r.level?sorted.at(-1).advice:'可选取更多连续回合重新分析。')+' 分值为观察指标，不是命中率。'
+}
+function dashboard(){
+  const d=breakdown(rows,tracking,cfg,report.highlights)
+  const kept=report.events
+  const triple=d.horizontal.map(n=>analysed.length?Math.round(n*100/analysed.length)+'%':'—')
+  const stats=[['高位挥拍候选',d.high+' / '+kept,'高位样本不等同于杀球'],
+    ['动作三阶段完整',d.complete+' / '+kept,'前后均有可用姿态'],
+    ['再次准备中位数',d.ready==null?'—':d.ready+' 秒',d.readySamples+' 例符合连续准备条件'],
+    ['画面左 / 中 / 右',triple.join(' · '),'按框内髋部位置统计，非实际场地分区']]
+  $('stats').innerHTML=stats.map(([k,v,n])=>'<div><small>'+k+'</small><strong>'+v+'</strong><small>'+n+'</small></div>').join('')
+  $('axisLabel').textContent=d.bins.length+' 段 · 每段约 '+(cfg.duration/d.bins.length).toFixed(1)+' 秒'
+  $('axisStart').textContent=fmt(cfg.start)
+  $('axisEnd').textContent=fmt(cfg.start+cfg.duration)
+  $('axis').replaceChildren()
+  for(const [i,bin] of d.bins.entries()){
+    const button=document.createElement('button')
+    const ratio=bin.total?Math.round(100*bin.valid/bin.total):0
+    const notes=fmt(bin.t)+' – '+fmt(d.bins[i+1]?.t??cfg.start+cfg.duration)+'　跟踪 '+ratio+'% · '+bin.shots.length+' 个候选'
+    button.setAttribute('aria-label',notes)
+    button.title=notes
+    button.innerHTML='<span style="height:'+ratio+'%"></span>'+(bin.shots.length?'<i></i>':'')
+    button.onfocus=button.onmouseenter=()=>{$('bucket').textContent=notes}
+    button.onclick=()=>{
+      $('bucket').textContent=notes
+      if(bin.shots.length)openLab('tech',bin.shots[0].t)
+    }
+    $('axis').append(button)
+  }
+  $('mix').textContent='已计入的球路　'+(Object.entries(d.counts).map(([name,n])=>name+' '+n).join('　·　')||'还没有挥拍候选')
+  $('omitted').textContent='未检测到人 '+d.noPose+' 帧，脚部不符合所选半场 '+tracking.wrongSide+
+    ' 帧，目标不明确 '+tracking.ambiguous+' 帧，姿态质量或连续性不足 '+d.rejected+' 帧。'
+  $('bucket').textContent='悬停可看各段数据，点有橙点的时间段回看第一拍。'
+}
+function filtered(){
+  const out=new Set(cfg.excluded)
+  return report.highlights.filter(h=>{
+    switch($('filter').value){
+      case 'high':return h.id!=null&&h.analysis?.pattern==='高位挥拍'
+      case 'complete':return h.id!=null&&h.analysis?.pre&&h.analysis?.post
+      case 'out':return out.has(h.id)
+      case 'tag':return !!h.kind
+      default:return true
+    }
+  })
+}
+function reloadCards(){
+  previews(++renderId)
+}
+$('filter').onchange=()=>{page=0;reloadCards()}
+$('pagePrev').onclick=()=>{page--;reloadCards()}
+$('pageNext').onclick=()=>{page++;reloadCards()}
+$('csv').onclick=()=>{
+  const a=document.createElement('a')
+  a.download='rallygrade-'+cfg.side+'.csv'
+  a.href=URL.createObjectURL(new Blob([sheet(report,inTime())],{type:'text/csv;charset=utf-8'}))
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+
+const bones=[[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[9,11],[8,10],[10,12]]
+async function previews(id){
+  $('previews').replaceChildren()
+  const matches=filtered(),pages=Math.max(1,Math.ceil(matches.length/6))
+  page=Math.min(pages-1,Math.max(0,page))
+  const items=matches.slice(page*6,page*6+6)
+  $('pageInfo').textContent=matches.length+' 项 · 第 '+(page+1)+' / '+pages+' 页'
+  $('pagePrev').disabled=!page;$('pageNext').disabled=page===pages-1
+  $('review').hidden=!report.highlights.length
+  if(!items.length)$('previews').textContent='没有符合筛选条件的动作。'
+  $('print').disabled=true
+  const [x,y,r,b]=cfg.rect
+  const W=clip.videoWidth,H=clip.videoHeight
+  for(const f of items){
+    if(renderId!==id)return
+    const node=document.createElement('div')
+    node.className='preview'
+    const btn=document.createElement('button');btn.className='evidence'
+    const c=document.createElement('canvas');c.width=460;c.height=Math.round(460/cfg.aspect)
+    const caption=document.createElement('span')
+    caption.textContent='▶  '+fmt(f.t)+'.'+Math.floor(f.t%1*10)+'　'+f.label
+    btn.append(c,caption)
+    btn.onclick=()=>openLab('tech',f.t)
+    node.append(btn)
+    if(f.id!==undefined){
+      const label=document.createElement('label'),check=document.createElement('input')
+      check.type='checkbox';check.checked=true
+      check.checked=!cfg.excluded.includes(f.id)
+      node.classList.toggle('excluded',!check.checked)
+      const tag=document.createElement('select')
+      tag.setAttribute('aria-label',fmt(f.t)+' 手动标注球路')
+      for(const name of kinds)tag.add(new Option(name,name))
+      tag.value=study.tags.get(f.id)||kinds[0]
+      tag.onchange=()=>{
+        if(tag.value===kinds[0])study.tags.delete(f.id)
+        else study.tags.set(f.id,tag.value)
+        summary()
+        if($('filter').value==='tag')reloadCards()
+      }
+      const tools=document.createElement('div')
+      tools.className='tagTools'
+      label.append(check,' 计入估级');tools.append(label,tag);node.append(tools)
+      check.onchange=()=>{
+        cfg.excluded=check.checked?cfg.excluded.filter(t=>t!==f.id):[...cfg.excluded,f.id]
+        node.classList.toggle('excluded',!check.checked)
+        summary()
+        if($('filter').value==='out')reloadCards()
+      }
+    }
+    $('previews').append(node)
+    try{
+      await seek(clip,f.t)
+      if(renderId!==id)return
+      const g=c.getContext('2d')
+      g.drawImage(clip,x*W,y*H,(r-x)*W,(b-y)*H,0,0,c.width,c.height)
+      g.lineWidth=2;g.strokeStyle='#baff51';g.fillStyle='#fff'
+      const px=k=>[f.points[k][0]*c.width,f.points[k][1]*c.height]
+      for(const [u,v] of bones){
+        if(Math.min(f.points[u][2],f.points[v][2])<.43)continue
+        g.beginPath();g.moveTo(...px(u));g.lineTo(...px(v));g.stroke()
+      }
+      f.points.forEach((p,k)=>{if(p[2]>.43){g.beginPath();g.arc(...px(k),2.3,0,Math.PI*2);g.fill()}})
+      const wrist=cfg.hand==='right'?6:5
+      if(f.points[wrist][2]>.43){
+        g.fillStyle='#ff893d';g.strokeStyle='#fff';g.lineWidth=1.5
+        g.beginPath();g.arc(...px(wrist),5,0,Math.PI*2);g.fill();g.stroke()
+      }
+    }catch{c.hidden=true}
+  }
+  if(renderId===id)$('print').disabled=false
+}
+$('print').onclick=()=>window.print()
+$('json').onclick=()=>{
+  const a=document.createElement('a')
+  a.download='rallygrade-report.json'
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({...report,measurements:inTime()},null,2)],{type:'application/json'}))
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+$('back').onclick=()=>{
+  renderId++;lab.pause()
+  $('result').hidden=true;$('setup').hidden=false
+  clip.currentTime=cfg.start;window.scrollTo(0,0)
+}
+
+function inTime(){
+  return sessions.filter(m=>m.a.t>=cfg.start&&m.a.t<cfg.start+cfg.duration)
+}
+function showSaved(){
+  $('savedList').replaceChildren()
+  if(!cfg)return
+  for(const item of inTime()){
+    const p=document.createElement('p')
+    p.textContent=labels[item.side]+' · '+item.type+'　'+fmt(item.a.t)+'　区间均速约 '+item.result.kmh+' km/h　·　'+item.result.distance+' m / '+item.result.seconds+' s　·　估计范围 '+item.result.range.join('–')+' km/h'
+    $('savedList').append(p)
+  }
+}
+let origin='setup',scrollPosition=0
+const lab=createLab(()=>{
+  $('lab').hidden=true;$(origin).hidden=false;showSaved();window.scrollTo(0,scrollPosition)
+})
+function openLab(mode,t,direct=false){
+  scrollPosition=window.scrollY
+  origin=direct?'setup':'result'
+  clip.pause()
+  $(origin).hidden=true;$('lab').hidden=false
+  const shots=direct?[]:report.highlights.filter(h=>h.analysis)
+  const active=shots.filter(h=>!cfg?.excluded.includes(h.id))
+  const best=active.find(h=>h.analysis?.pattern==='高位挥拍')||active[0]||shots[0]
+  const side=direct?radio('side'):cfg.side
+  const hand=direct?radio('hand'):cfg.hand
+  const mirrored=direct?$('mirror').checked:cfg.mirrored
+  sessions=measurements(side,hand,mirrored)
+  lab.open({url,shots,side,hand,mirrored,sessions,fpsInfo,mode,
+    excluded:direct?[]:cfg.excluded,t:t??best?.t??(direct?clip.currentTime:cfg.start),
+    net:direct?line():cfg.net,rect:direct?rect:cfg.rect})
+  window.scrollTo(0,0)
+}
+$('direct').onclick=()=>openLab('speed',clip.currentTime,true)
+$('techOpen').onclick=()=>openLab('tech')
+$('speedOpen').onclick=()=>openLab('speed')
+
+return {}
+})();
+</script>
+</body></html>
