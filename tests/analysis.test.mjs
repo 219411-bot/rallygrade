@@ -80,3 +80,52 @@ test('镜像录像按本人右手计算，球场远近及原始坐标不变',()=
     assert.notDeepEqual(r.wrist,get('right',false).wrist)
   }
 })
+
+import {ScanCache,reviewKey,netThrough,breakdown,sheet} from '../docs/review.mjs'
+import {assess as grade} from '../docs/score.mjs'
+const session={...cfg,tiles:true,start:0,duration:24,excluded:[]}
+test('复用同一视频和选区的已完成识别，不串视频、增强模式、选区或超出时段',()=>{
+  const cache=new ScanCache(),file={}
+  const rows=Array.from({length:192},(_,i)=>({t:i/8,people:[far]}))
+  cache.save(file,session,rows)
+  for(const change of [{hand:'right'},{mirrored:true},{side:'near'},{net:[.6,.63]}]){
+    const alternate={...session,...change}
+    assert.equal(cache.read(file,alternate),rows)
+    assert.notEqual(reviewKey(session),reviewKey(alternate))
+  }
+  assert.equal(cache.read(file,{...session,start:4,duration:12}).length,96)
+  for(const change of [{rect:[0,0,.8,.7]},{tiles:false},{duration:25}])
+    assert.equal(cache.read(file,{...session,...change}),null)
+  assert.equal(cache.read({},session),null)
+  cache.clear()
+  assert.equal(cache.read(file,session),null)
+})
+test('双点校准与点击顺序无关，倾斜网线逐点区分远近场',()=>{
+  const p=[.2,.54],q=[.8,.66]
+  const net=netThrough(p,q)
+  assert.deepEqual(net,netThrough(q,p))
+  assert.ok(Math.abs(net[0]-.5)<1e-6&&Math.abs(net[1]-.7)<1e-6)
+  assert.throws(()=>netThrough(p,[.21,.59]))
+  assert.throws(()=>netThrough(p,[.7,.05]))
+  const body=player(.17)
+  for(const j of [11,12])body[j][0]=.2
+  assert.equal(inHalf(body,{...cfg,net}),false)
+  for(const j of [11,12])body[j][0]=.8
+  assert.equal(inHalf(body,{...cfg,net}),true)
+})
+test('筛选与时间轴不把缺测、已排除数据或跟踪抽样算作击球',()=>{
+  const rows=[{t:0,people:[far]},{t:2,people:[]},{t:5,people:[near]}]
+  const t=track(rows,session)
+  const h=[{id:0,t:0,analysis:{ready:.6}},{id:3,t:3,analysis:{ready:.8}},{t:1},{id:4,t:4}]
+  const d=breakdown(rows,t,{...session,excluded:[4]},h)
+  assert.equal(d.bins.reduce((n,b)=>n+b.shots.length,0),2)
+  assert.equal(d.noPose,1)
+  assert.equal(d.rejected,0)
+  assert.equal(d.ready,.7)
+  assert.equal(d.horizontal.reduce((a,b)=>a+b),1)
+  const csv=sheet({config:{...session,excluded:[4]},highlights:h},[])
+  assert.equal(csv.split('\r\n').length,4)
+  assert.match(csv,/"4","远场","左手","否","否"/)
+  assert.equal(grade(rows,session,t).level,null)
+})
+

@@ -31,7 +31,7 @@ class LocalTest(unittest.TestCase):
             self.assertIn(b'data-local="0"',(serve.WEB/'index.html').read_bytes())
             self.assertEqual(request('/api/quit','POST')[0],403)
             self.assertEqual(request('/../serve.py')[0],404)
-            for name in ['app.mjs','score.mjs','logo.svg','style.css','browser.mjs','analysis.mjs','lab.mjs']:
+            for name in ['app.mjs','score.mjs','logo.svg','style.css','browser.mjs','analysis.mjs','lab.mjs','review.mjs']:
                 self.assertEqual(request('/'+name)[0],200)
         finally:
             server.shutdown()
